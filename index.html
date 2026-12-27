@@ -1,0 +1,2564 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Muse" />
+  <meta name="theme-color" content="#FBF8F7" />
+  <title>Muse — Daily Life</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hina+Mincho&display=swap" rel="stylesheet">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            roseMain: '#D4A9A9',
+            roseDeep: '#B98787',
+            roseSoft: '#F3E7E7',
+            roseMist: '#FAF5F5',
+            inkMain: '#565656',
+            inkLight: '#888080',
+            paper: '#FBF8F7',
+          },
+          fontFamily: {
+            mincho: ['"Hina Mincho"', 'serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --rose: #D4A9A9;
+      --rose-deep: #B98787;
+      --rose-soft: #F3E7E7;
+      --rose-mist: #FAF5F5;
+      --ink: #565656;
+      --ink-muted: #8A8282;
+      --paper: #FBF8F7;
+      --card: #FFFFFF;
+      --border: rgba(86, 86, 86, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #EFE8E7;
+      color: var(--ink);
+      font-family: 'Hina Mincho', serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--paper);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 40px rgba(86, 86, 86, 0.12);
+    }
+
+    @media (min-width: 460px) {
+      body {
+        padding: 16px 0;
+      }
+      .app-shell {
+        min-height: calc(100vh - 32px);
+        max-height: 860px;
+        height: calc(100vh - 32px);
+        border-radius: 32px;
+        overflow: hidden;
+        border: 1px solid rgba(86, 86, 86, 0.14);
+      }
+    }
+
+    .app-main {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 20px 18px 92px;
+      scroll-behavior: smooth;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .thin-scroll::-webkit-scrollbar {
+      width: 3px;
+      height: 3px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: rgba(212, 169, 169, 0.65);
+      border-radius: 999px;
+    }
+    .thin-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 2px 10px rgba(86, 86, 86, 0.03);
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      transition: all 0.18s ease;
+    }
+    .pill-btn:active {
+      transform: scale(0.97);
+    }
+
+    .primary-btn {
+      background: var(--rose);
+      color: #FFFFFF;
+      border: 1px solid var(--rose-deep);
+      border-radius: 999px;
+      transition: all 0.18s ease;
+    }
+    .primary-btn:hover {
+      background: var(--rose-deep);
+    }
+    .primary-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Horizontal multi-column todo container */
+    .todo-h-track {
+      display: flex;
+      gap: 0;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+    }
+    .todo-col {
+      flex: 0 0 50%;
+      min-width: 145px;
+      padding: 4px 10px;
+      scroll-snap-align: start;
+      border-right: 1px dashed rgba(86, 86, 86, 0.22);
+    }
+    .todo-col:last-child {
+      border-right: none;
+    }
+
+    .custom-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      min-width: 16px;
+      border: 1.2px solid var(--ink);
+      border-radius: 4px;
+      background: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      position: relative;
+      margin-top: 2px;
+    }
+    .custom-check:checked {
+      background: var(--rose);
+      border-color: var(--rose-deep);
+    }
+    .custom-check:checked::after {
+      content: '';
+      width: 8px;
+      height: 5px;
+      border-left: 1.8px solid #FFFFFF;
+      border-bottom: 1.8px solid #FFFFFF;
+      transform: rotate(-45deg) translate(0.5px, -0.5px);
+    }
+
+    /* Apple Music style lyrics box */
+    .lyrics-stage {
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      border: 1px solid rgba(86, 86, 86, 0.18);
+      background: #463B3B;
+    }
+    .lyrics-bg {
+      position: absolute;
+      inset: -24px;
+      background-size: cover;
+      background-position: center;
+      filter: blur(22px) brightness(0.62) saturate(1.15);
+      transform: scale(1.15);
+      z-index: 0;
+      transition: background-image 0.35s ease;
+    }
+    .lyrics-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(64, 52, 52, 0.38) 0%, rgba(56, 46, 46, 0.58) 100%);
+      z-index: 1;
+    }
+    .lyrics-scroll {
+      position: relative;
+      z-index: 2;
+      max-height: 270px;
+      overflow-y: auto;
+      padding: 20px 18px 28px;
+    }
+    .lyric-line {
+      font-size: 1.16rem;
+      line-height: 1.75;
+      color: rgba(255, 250, 250, 0.56);
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: color 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+      transform-origin: left center;
+      word-break: break-word;
+    }
+    .lyric-line:hover {
+      color: rgba(255, 255, 255, 0.82);
+    }
+    .lyric-line.active {
+      color: #FFFFFF;
+      transform: scale(1.03);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 68px;
+      background: rgba(251, 248, 247, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(86, 86, 86, 0.16);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      padding: 0 8px 4px;
+      z-index: 30;
+    }
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 52px;
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      color: var(--ink);
+      transition: transform 0.16s ease;
+    }
+    .nav-btn:active {
+      transform: scale(0.9);
+    }
+
+    /* Modal Backdrop */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(56, 48, 48, 0.36);
+      backdrop-filter: blur(3px);
+      z-index: 50;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-sheet {
+      width: 100%;
+      max-height: 85%;
+      overflow-y: auto;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px 18px 22px;
+      box-shadow: 0 -8px 30px rgba(86, 86, 86, 0.16);
+      transform: translateY(16px);
+      transition: transform 0.22s ease;
+    }
+    .modal-backdrop.open .modal-sheet {
+      transform: translateY(0);
+    }
+
+    .field-input {
+      width: 100%;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-family: 'Hina Mincho', serif;
+      font-size: 0.98rem;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .field-input:focus {
+      border-color: var(--rose-deep);
+    }
+
+    .toast {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translate(-50%, -14px);
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 60;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(86, 86, 86, 0.22);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <div id="toast" class="toast"></div>
+
+    <!-- Main Scrollable Content -->
+    <main class="app-main no-scrollbar" id="mainView"></main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" id="bottomNav" aria-label="メインナビゲーション"></nav>
+
+    <!-- Reusable Modal -->
+    <div class="modal-backdrop" id="modalBackdrop">
+      <div class="modal-sheet no-scrollbar" id="modalSheet"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // Google Cloud OAuth Client ID (GitHub Pages 配置用)
+    // 取得した Client ID をここに貼っておくと、キャッシュ消去後も再入力不要です
+    // 例: const DEFAULT_GOOGLE_CLIENT_ID = '1234567890-xxxx.apps.googleusercontent.com';
+    // =========================================================
+    const DEFAULT_GOOGLE_CLIENT_ID = '';
+    const GOOGLE_SCOPES = 'https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/calendar.events';
+    const DRIVE_FILENAME = 'muse_daily_data.json';
+
+    // =========================================================
+    // Date Helpers
+    // =========================================================
+    function formatYMD(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseYMD(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function addDays(dateStr, delta) {
+      const d = parseYMD(dateStr);
+      d.setDate(d.getDate() + delta);
+      return formatYMD(d);
+    }
+
+    function getWeekdayJP(dateStr) {
+      const names = ['日', '月', '火', '水', '木', '金', '土'];
+      return names[parseYMD(dateStr).getDay()];
+    }
+
+    function formatShortDateDot(dateStr) {
+      const d = parseYMD(dateStr);
+      const yy = String(d.getFullYear()).slice(-2);
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yy} · ${mm} · ${dd}`;
+    }
+
+    function formatMDWeek(dateStr) {
+      const d = parseYMD(dateStr);
+      return `${d.getMonth() + 1}/${d.getDate()} (${getWeekdayJP(dateStr)})`;
+    }
+
+    function formatTimeNow() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function extractYouTubeId(url) {
+      if (!url) return '';
+      const trimmed = url.trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+      const patterns = [
+        /[?&]v=([a-zA-Z0-9_-]{11})/,
+        /youtu\.be\/([a-zA-Z0-9_-]{11})/,
+        /youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/,
+        /youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/
+      ];
+      for (const p of patterns) {
+        const m = trimmed.match(p);
+        if (m) return m[1];
+      }
+      return '';
+    }
+
+    function timeToMinutes(hhmm) {
+      if (!hhmm || !hhmm.includes(':')) return 0;
+      const [h, m] = hhmm.split(':').map(Number);
+      return Math.max(0, Math.min(1440, (h || 0) * 60 + (m || 0)));
+    }
+
+    // =========================================================
+    // Constants & Initial Seed State
+    // =========================================================
+    const TODAY = formatYMD(new Date());
+    const YESTERDAY = addDays(TODAY, -1);
+    const TOMORROW = addDays(TODAY, 1);
+    const STORAGE_KEY = 'muse_daily_app_v2_ja';
+    const CLIENT_ID_STORAGE_KEY = 'muse_google_client_id';
+
+    const BUDGET_CATEGORIES = ['食事', '服', '交通', '遊び', '学業', 'その他'];
+    const CATEGORY_COLORS = {
+      '食事': '#D4A9A9',
+      '交通': '#565656',
+      '服': '#E3C3C3',
+      '遊び': '#A88282',
+      '学業': '#8A8282',
+      'その他': '#C9BEBE'
+    };
+
+    const TODO_CATEGORIES = ['学校', 'その他'];
+
+    function createDefaultState() {
+      const dMinus2 = addDays(TODAY, -2);
+      const dMinus3 = addDays(TODAY, -3);
+      const dMinus5 = addDays(TODAY, -5);
+      const targetGSAT = addDays(TODAY, 26);
+
+      return {
+        countdown: {
+          title: 'GSAT',
+          date: targetGSAT
+        },
+        weather: {
+          temp: 12,
+          code: 61,
+          label: '小雨',
+          loaded: false
+        },
+        todos: [
+          { id: 't1', title: '生物の過去問', category: '学校', date: TODAY, done: false, doneDate: null },
+          { id: 't2', title: '定期テスト化学', category: '学校', date: TODAY, done: false, doneDate: null },
+          { id: 't3', title: '物理プリント', category: '学校', date: TODAY, done: false, doneDate: null },
+          { id: 't4', title: 'プレゼントを買う', category: 'その他', date: TODAY, done: false, doneDate: null },
+          { id: 't5', title: '数学模試の解き直し', category: '学校', date: YESTERDAY, done: false, doneDate: null },
+          { id: 't6', title: '英作文ノート', category: '学校', date: dMinus2, done: false, doneDate: null },
+          { id: 't7', title: '問題集を買う', category: '学校', date: TOMORROW, done: false, doneDate: null },
+          { id: 't8', title: '机の整理', category: 'その他', date: addDays(TODAY, 2), done: false, doneDate: null },
+          { id: 't9', title: 'Unit 12 単語暗記', category: '学校', date: TODAY, done: true, doneDate: TODAY },
+          { id: 't10', title: '間違いノート整理', category: '学校', date: TODAY, done: true, doneDate: TODAY }
+        ],
+        budgets: [
+          { id: 'b1', date: TODAY, title: '昼食', amount: 50, type: 'expense', category: '食事' },
+          { id: 'b2', date: TODAY, title: 'お小遣い', amount: 1000, type: 'income', category: 'その他' },
+          { id: 'b3', date: YESTERDAY, title: '交通ICチャージ', amount: 450, type: 'expense', category: '交通' },
+          { id: 'b4', date: YESTERDAY, title: '参考書', amount: 380, type: 'expense', category: '学業' },
+          { id: 'b5', date: dMinus2, title: 'カフェ・パン', amount: 185, type: 'expense', category: '食事' },
+          { id: 'b6', date: dMinus3, title: 'ニット', amount: 1290, type: 'expense', category: '服' },
+          { id: 'b7', date: dMinus3, title: 'バイト・奨学金', amount: 3000, type: 'income', category: 'その他' },
+          { id: 'b8', date: dMinus5, title: '映画チケット', amount: 320, type: 'expense', category: '遊び' },
+          { id: 'b9', date: dMinus5, title: '夕食', amount: 525, type: 'expense', category: '食事' }
+        ],
+        schedules: [
+          { id: 's1', date: TODAY, title: 'ランニング', start: '06:30', end: '07:45' },
+          { id: 's2', date: TODAY, title: '自習室で復習', start: '09:30', end: '11:30' },
+          { id: 's3', date: TODAY, title: '塾', start: '18:00', end: '21:00' },
+          { id: 's4', date: TOMORROW, title: '模試の見直し', start: '10:00', end: '12:00' },
+          { id: 's5', date: TOMORROW, title: '英語の塾', start: '18:30', end: '21:00' },
+          { id: 's6', date: YESTERDAY, title: '図書館', start: '13:30', end: '17:00' }
+        ],
+        songs: {
+          [YESTERDAY]: {
+            title: 'ただ君に晴れ — ヨルシカ',
+            url: 'https://www.youtube.com/watch?v=-VKIqrvVOpo',
+            videoId: '-VKIqrvVOpo',
+            lyrics: '夜に浮かんでいた\n海月のような月が爆ぜた\n\nバス停の背を覗けば\nあの夏の君が頭にいる\n\n（「今日の曲を追加」から今日の曲と歌詞を記録できます）'
+          },
+          [dMinus3]: {
+            title: 'きらり — 藤井風',
+            url: 'https://www.youtube.com/watch?v=TcLLpZBWsck',
+            videoId: 'TcLLpZBWsck',
+            lyrics: 'あれからずっと探していた\n新しい日々のはじまり\n\nさらり 風に吹かれて\nどこまでも行ける気がした'
+          }
+        },
+        gcalAccount: 'roselineweng0514@gmail.com',
+        updatedAt: Date.now()
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return { ...createDefaultState(), ...parsed };
+        }
+      } catch (e) {
+        // Ignore storage errors
+      }
+      return createDefaultState();
+    }
+
+    function loadSavedClientId() {
+      try {
+        return localStorage.getItem(CLIENT_ID_STORAGE_KEY) || DEFAULT_GOOGLE_CLIENT_ID;
+      } catch (e) {
+        return DEFAULT_GOOGLE_CLIENT_ID;
+      }
+    }
+
+    function saveClientId(id) {
+      try {
+        localStorage.setItem(CLIENT_ID_STORAGE_KEY, id);
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    let state = loadState();
+
+    // Google Cloud Runtime State
+    const gsync = {
+      clientId: loadSavedClientId(),
+      accessToken: null,
+      tokenClient: null,
+      driveFileId: null,
+      syncing: false,
+      lastSyncedAt: null,
+      uploadTimer: null
+    };
+
+    function getPersistablePayload() {
+      return {
+        countdown: state.countdown,
+        todos: state.todos,
+        budgets: state.budgets,
+        schedules: state.schedules,
+        songs: state.songs,
+        gcalAccount: state.gcalAccount,
+        updatedAt: state.updatedAt || Date.now()
+      };
+    }
+
+    function saveState(skipCloud = false) {
+      state.updatedAt = Date.now();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage errors
+      }
+      if (!skipCloud && gsync.accessToken) {
+        scheduleDriveUpload();
+      }
+    }
+
+    // =========================================================
+    // Google Drive (appDataFolder) & Google Calendar API Sync
+    // =========================================================
+    function scheduleDriveUpload() {
+      if (gsync.uploadTimer) clearTimeout(gsync.uploadTimer);
+      gsync.uploadTimer = setTimeout(() => {
+        uploadToGoogleDrive(true);
+      }, 900);
+    }
+
+    async function googleFetch(url, options = {}) {
+      if (!gsync.accessToken) throw new Error('Not signed in');
+      const headers = {
+        ...(options.headers || {}),
+        Authorization: `Bearer ${gsync.accessToken}`
+      };
+      const res = await fetch(url, { ...options, headers });
+      if (res.status === 401) {
+        gsync.accessToken = null;
+        renderMain();
+        throw new Error('Token expired');
+      }
+      if (!res.ok) {
+        throw new Error(`Google API error ${res.status}`);
+      }
+      if (res.status === 204) return null;
+      return res.json();
+    }
+
+    async function findDriveDataFile() {
+      const q = encodeURIComponent(`name='${DRIVE_FILENAME}' and trashed=false`);
+      const url = `https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${q}&fields=files(id,name,modifiedTime)`;
+      const data = await googleFetch(url);
+      if (data && data.files && data.files.length > 0) {
+        return data.files[0].id;
+      }
+      return null;
+    }
+
+    async function downloadFromGoogleDrive() {
+      gsync.driveFileId = await findDriveDataFile();
+      if (!gsync.driveFileId) {
+        await uploadToGoogleDrive(true);
+        return false;
+      }
+      const url = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(gsync.driveFileId)}?alt=media`;
+      const cloudData = await googleFetch(url);
+      if (cloudData && typeof cloudData === 'object') {
+        state = {
+          ...state,
+          countdown: cloudData.countdown || state.countdown,
+          todos: Array.isArray(cloudData.todos) ? cloudData.todos : state.todos,
+          budgets: Array.isArray(cloudData.budgets) ? cloudData.budgets : state.budgets,
+          schedules: Array.isArray(cloudData.schedules) ? cloudData.schedules : state.schedules,
+          songs: cloudData.songs || state.songs,
+          gcalAccount: cloudData.gcalAccount || state.gcalAccount,
+          updatedAt: cloudData.updatedAt || Date.now()
+        };
+        saveState(true);
+        return true;
+      }
+      return false;
+    }
+
+    async function uploadToGoogleDrive(silent = false) {
+      if (!gsync.accessToken) return;
+      gsync.syncing = true;
+      try {
+        if (!gsync.driveFileId) {
+          gsync.driveFileId = await findDriveDataFile();
+        }
+        const payloadStr = JSON.stringify(getPersistablePayload());
+
+        if (gsync.driveFileId) {
+          const url = `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(gsync.driveFileId)}?uploadType=media`;
+          await googleFetch(url, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+            body: payloadStr
+          });
+        } else {
+          const boundary = 'muse_drive_boundary_7391';
+          const metadata = JSON.stringify({
+            name: DRIVE_FILENAME,
+            parents: ['appDataFolder']
+          });
+          const body =
+            `--${boundary}\r\n` +
+            `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+            `${metadata}\r\n` +
+            `--${boundary}\r\n` +
+            `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+            `${payloadStr}\r\n` +
+            `--${boundary}--`;
+          const created = await googleFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {
+            method: 'POST',
+            headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
+            body
+          });
+          if (created && created.id) gsync.driveFileId = created.id;
+        }
+        gsync.lastSyncedAt = formatTimeNow();
+        if (!silent) showToast('Google Drive に保存しました');
+      } catch (e) {
+        if (!silent) showToast('Google Drive の保存に失敗しました');
+      } finally {
+        gsync.syncing = false;
+        if (ui.tab === 'home' || ui.tab === 'schedule') renderMain();
+      }
+    }
+
+    async function pullGoogleCalendarEvents() {
+      if (!gsync.accessToken) return;
+      const base = new Date(ui.scheduleViewYear, ui.scheduleViewMonth, 1);
+      const timeMin = new Date(base.getFullYear(), base.getMonth() - 1, 1).toISOString();
+      const timeMax = new Date(base.getFullYear(), base.getMonth() + 2, 0, 23, 59, 59).toISOString();
+      const url = `https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&maxResults=250&timeMin=${encodeURIComponent(timeMin)}&timeMax=${encodeURIComponent(timeMax)}`;
+      const data = await googleFetch(url);
+      if (!data || !Array.isArray(data.items)) return;
+
+      const gcalEvents = [];
+      for (const ev of data.items) {
+        if (ev.status === 'cancelled') continue;
+        const startRaw = ev.start && (ev.start.dateTime || ev.start.date);
+        const endRaw = ev.end && (ev.end.dateTime || ev.end.date);
+        if (!startRaw) continue;
+        let dateStr = startRaw.slice(0, 10);
+        let startTime = '09:00';
+        let endTime = '10:00';
+        if (ev.start.dateTime) {
+          const sd = new Date(ev.start.dateTime);
+          dateStr = formatYMD(sd);
+          startTime = `${String(sd.getHours()).padStart(2, '0')}:${String(sd.getMinutes()).padStart(2, '0')}`;
+        }
+        if (ev.end && ev.end.dateTime) {
+          const ed = new Date(ev.end.dateTime);
+          endTime = `${String(ed.getHours()).padStart(2, '0')}:${String(ed.getMinutes()).padStart(2, '0')}`;
+        }
+        gcalEvents.push({
+          id: 'gcal_' + ev.id,
+          gcalId: ev.id,
+          title: ev.summary || '（無題）',
+          date: dateStr,
+          start: startTime,
+          end: endTime
+        });
+      }
+
+      const localOnly = state.schedules.filter(s => !s.gcalId);
+      state.schedules = [...localOnly, ...gcalEvents];
+      saveState(true);
+    }
+
+    async function pushScheduleEventToGCal(item) {
+      if (!gsync.accessToken) return item;
+      try {
+        const tzOffset = '+08:00';
+        const body = {
+          summary: item.title,
+          start: { dateTime: `${item.date}T${item.start}:00${tzOffset}` },
+          end: { dateTime: `${item.date}T${item.end}:00${tzOffset}` }
+        };
+        if (item.gcalId) {
+          await googleFetch(`https://www.googleapis.com/calendar/v3/calendars/primary/events/${encodeURIComponent(item.gcalId)}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+          });
+          return item;
+        } else {
+          const created = await googleFetch('https://www.googleapis.com/calendar/v3/calendars/primary/events', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+          });
+          if (created && created.id) {
+            return { ...item, gcalId: created.id, id: 'gcal_' + created.id };
+          }
+        }
+      } catch (e) {
+        showToast('Googleカレンダーへの反映に失敗しました');
+      }
+      return item;
+    }
+
+    async function deleteScheduleEventFromGCal(gcalId) {
+      if (!gsync.accessToken || !gcalId) return;
+      try {
+        await googleFetch(`https://www.googleapis.com/calendar/v3/calendars/primary/events/${encodeURIComponent(gcalId)}`, {
+          method: 'DELETE'
+        });
+      } catch (e) {
+        // Ignore if already deleted
+      }
+    }
+
+    async function runFullGoogleSync(silent = false) {
+      if (!gsync.accessToken) return;
+      gsync.syncing = true;
+      renderMain();
+      try {
+        await downloadFromGoogleDrive();
+        await pullGoogleCalendarEvents();
+        await uploadToGoogleDrive(true);
+        gsync.lastSyncedAt = formatTimeNow();
+        if (!silent) showToast('Google Drive・カレンダーと同期しました');
+      } catch (e) {
+        if (!silent) showToast('同期中にエラーが発生しました');
+      } finally {
+        gsync.syncing = false;
+        renderMain();
+      }
+    }
+
+    function startGoogleLogin(clientIdInput) {
+      const cid = String(clientIdInput || gsync.clientId || '').trim();
+      if (!cid) {
+        showToast('Google Client ID を入力してください');
+        return;
+      }
+      gsync.clientId = cid;
+      saveClientId(cid);
+
+      if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+        showToast('Google認証スクリプトを読み込めませんでした（HTTPS環境で実行してください）');
+        return;
+      }
+
+      try {
+        gsync.tokenClient = window.google.accounts.oauth2.initTokenClient({
+          client_id: cid,
+          scope: GOOGLE_SCOPES,
+          callback: async (tokenResp) => {
+            if (tokenResp && tokenResp.access_token) {
+              gsync.accessToken = tokenResp.access_token;
+              closeModal();
+              await runFullGoogleSync(false);
+            } else {
+              showToast('Google ログインがキャンセルされました');
+            }
+          }
+        });
+        gsync.tokenClient.requestAccessToken({ prompt: 'consent' });
+      } catch (e) {
+        showToast('この環境ではGoogleログインを起動できません');
+      }
+    }
+
+    function logoutGoogle() {
+      if (gsync.accessToken && window.google && window.google.accounts && window.google.accounts.oauth2) {
+        try {
+          window.google.accounts.oauth2.revoke(gsync.accessToken, () => {});
+        } catch (e) {
+          // Ignore
+        }
+      }
+      gsync.accessToken = null;
+      gsync.driveFileId = null;
+      gsync.lastSyncedAt = null;
+      closeModal();
+      renderMain();
+      showToast('Google 連携を解除しました');
+    }
+
+    // UI transient state
+    const ui = {
+      tab: 'home',
+      todoFilter: 'すべて',
+      budgetSelectedDate: TODAY,
+      budgetViewYear: parseYMD(TODAY).getFullYear(),
+      budgetViewMonth: parseYMD(TODAY).getMonth(),
+      scheduleSelectedDate: TODAY,
+      scheduleViewYear: parseYMD(TODAY).getFullYear(),
+      scheduleViewMonth: parseYMD(TODAY).getMonth(),
+      musicSubView: 'today',
+      musicArchiveYear: parseYMD(TODAY).getFullYear(),
+      musicArchiveMonth: parseYMD(TODAY).getMonth(),
+      musicArchiveSelectedDate: null,
+      activeLyricIndex: 0,
+      playingVideoKey: null
+    };
+
+    function getMostRecentSongDate() {
+      const dates = Object.keys(state.songs || {}).sort();
+      return dates.length ? dates[dates.length - 1] : TODAY;
+    }
+    ui.musicArchiveSelectedDate = getMostRecentSongDate();
+
+    // =========================================================
+    // Toast & Modal Utilities
+    // =========================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function openModal(html) {
+      const backdrop = document.getElementById('modalBackdrop');
+      const sheet = document.getElementById('modalSheet');
+      sheet.innerHTML = html;
+      backdrop.classList.add('open');
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modalBackdrop');
+      backdrop.classList.remove('open');
+    }
+
+    document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modalBackdrop') closeModal();
+    });
+
+    // =========================================================
+    // Weather Fetch (Open-Meteo, New Taipei City)
+    // =========================================================
+    function weatherCodeToType(code) {
+      if (code === 0 || code === 1) return { type: 'sun', label: '晴れ' };
+      if (code === 2 || code === 3) return { type: 'cloud', label: 'くもり' };
+      if (code >= 51 && code <= 82) return { type: 'rain', label: '雨' };
+      if (code >= 95) return { type: 'rain', label: '雷雨' };
+      return { type: 'cloud', label: 'くもり' };
+    }
+
+    function renderWeatherIcon(code) {
+      const { type } = weatherCodeToType(code);
+      if (type === 'sun') {
+        return `<svg width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="#565656" stroke-width="1.6" stroke-linecap="round">
+          <circle cx="18" cy="18" r="6.5" fill="#F3E7E7"/>
+          <path d="M18 5v3M18 28v3M5 18h3M28 18h3M8.8 8.8l2.2 2.2M25 25l2.2 2.2M27.2 8.8L25 11M11 25l-2.2 2.2"/>
+        </svg>`;
+      }
+      if (type === 'cloud') {
+        return `<svg width="38" height="32" viewBox="0 0 40 32" fill="none" stroke="#565656" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 24h18a6 6 0 0 0 1-11.9A8 8 0 0 0 14.5 9.5 6.5 6.5 0 0 0 11 24Z" fill="#F3E7E7"/>
+        </svg>`;
+      }
+      return `<svg width="38" height="34" viewBox="0 0 40 36" fill="none" stroke="#565656" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10.5 22h19a5.8 5.8 0 0 0 .9-11.5A7.6 7.6 0 0 0 15.2 8.2 6 6 0 0 0 10.5 22Z" fill="#F3E7E7"/>
+        <path d="M14 26l-1.5 4M20 26l-1.5 4M26 26l-1.5 4" stroke="#B98787"/>
+      </svg>`;
+    }
+
+    async function fetchWeather(manual = false) {
+      try {
+        const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=25.00&longitude=121.51&current=temperature_2m,weather_code&timezone=Asia%2FTaipei');
+        if (!res.ok) throw new Error('Weather unavailable');
+        const data = await res.json();
+        if (data && data.current) {
+          state.weather = {
+            temp: Math.round(data.current.temperature_2m),
+            code: data.current.weather_code,
+            label: weatherCodeToType(data.current.weather_code).label,
+            loaded: true
+          };
+          saveState(true);
+          if (ui.tab === 'home') renderMain();
+          if (manual) showToast('天気を更新しました');
+        }
+      } catch (e) {
+        if (manual) showToast('天気を取得できなかったため初期値を表示しています');
+      }
+    }
+
+    // =========================================================
+    // Bottom Nav Icons (Outline -> Filled Active States)
+    // =========================================================
+    function getNavIconSVG(key, active) {
+      const todayNum = parseYMD(TODAY).getDate();
+
+      if (key === 'budget') {
+        if (active) {
+          return `<svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+            <circle cx="14" cy="14" r="11" fill="#D4A9A9" fill-opacity="0.28"/>
+            <path d="M14 4.5v19M18.2 9.4c0-1.9-1.9-3.1-4.2-3.1s-4.2 1.2-4.2 3c0 2 1.8 2.8 4.3 3.4 2.6.6 4.4 1.4 4.4 3.6 0 2-2 3.3-4.5 3.3-2.5 0-4.4-1.2-4.6-3.2" stroke="#565656" stroke-width="2.7" stroke-linecap="round"/>
+          </svg>`;
+        }
+        return `<svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+          <path d="M14 5v18M18 9.6c0-1.8-1.8-2.9-4-2.9s-4 1.1-4 2.8c0 1.9 1.7 2.6 4.1 3.2 2.4.6 4.2 1.3 4.2 3.4 0 1.9-1.9 3.1-4.3 3.1-2.3 0-4.1-1.1-4.3-3" stroke="#565656" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>`;
+      }
+
+      if (key === 'todo') {
+        if (active) {
+          return `<svg width="25" height="25" viewBox="0 0 28 28" fill="none">
+            <rect x="4.5" y="4.5" width="19" height="19" rx="4.5" fill="#D4A9A9" stroke="#565656" stroke-width="1.5"/>
+            <path d="M9.2 14.3l3.2 3.3 6.5-7" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>`;
+        }
+        return `<svg width="25" height="25" viewBox="0 0 28 28" fill="none">
+          <rect x="4.5" y="4.5" width="19" height="19" rx="4.5" stroke="#565656" stroke-width="1.5"/>
+          <path d="M9.5 14.2l3 3.1 6.2-6.6" stroke="#565656" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`;
+      }
+
+      if (key === 'home') {
+        if (active) {
+          return `<svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+            <path d="M5 13.2L14 5.5l9 7.7v9.3a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 5 22.5v-9.3Z" fill="#D4A9A9" stroke="#565656" stroke-width="1.5" stroke-linejoin="round"/>
+          </svg>`;
+        }
+        return `<svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+          <path d="M5 13.2L14 5.5l9 7.7v9.3a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 5 22.5v-9.3Z" stroke="#565656" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>`;
+      }
+
+      if (key === 'schedule') {
+        if (active) {
+          return `<svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+            <rect x="4" y="6" width="20" height="18" rx="3.5" fill="#D4A9A9" stroke="#565656" stroke-width="1.5"/>
+            <path d="M4 11h20" stroke="#565656" stroke-width="1.4"/>
+            <path d="M9.5 3.8v3.6M18.5 3.8v3.6" stroke="#565656" stroke-width="1.6" stroke-linecap="round"/>
+            <text x="14" y="20.4" text-anchor="middle" font-size="10.5" font-family="Hina Mincho, serif" fill="#FFFFFF" font-weight="700">${todayNum}</text>
+          </svg>`;
+        }
+        return `<svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+          <rect x="4" y="6" width="20" height="18" rx="3.5" stroke="#565656" stroke-width="1.5"/>
+          <path d="M4 11h20" stroke="#565656" stroke-width="1.4"/>
+          <path d="M9.5 3.8v3.6M18.5 3.8v3.6" stroke="#565656" stroke-width="1.5" stroke-linecap="round"/>
+          <text x="14" y="20.4" text-anchor="middle" font-size="10.5" font-family="Hina Mincho, serif" fill="#565656">${todayNum}</text>
+        </svg>`;
+      }
+
+      if (active) {
+        return `<svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+          <path d="M11 20V8.5l11-2V18" stroke="#565656" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="8.5" cy="20.2" rx="3.1" ry="2.3" fill="#D4A9A9" stroke="#565656" stroke-width="1.5"/>
+          <ellipse cx="19.5" cy="18.2" rx="3.1" ry="2.3" fill="#D4A9A9" stroke="#565656" stroke-width="1.5"/>
+        </svg>`;
+      }
+      return `<svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+        <path d="M11 20V8.5l11-2V18" stroke="#565656" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <ellipse cx="8.5" cy="20.2" rx="3" ry="2.2" stroke="#565656" stroke-width="1.5"/>
+        <ellipse cx="19.5" cy="18.2" rx="3" ry="2.2" stroke="#565656" stroke-width="1.5"/>
+      </svg>`;
+    }
+
+    function renderBottomNav() {
+      const nav = document.getElementById('bottomNav');
+      const items = [
+        { key: 'budget', label: 'Budget' },
+        { key: 'todo', label: 'ToDo' },
+        { key: 'home', label: 'Home' },
+        { key: 'schedule', label: 'Schedule' },
+        { key: 'music', label: 'Music' }
+      ];
+      nav.innerHTML = items.map(it => {
+        const active = ui.tab === it.key;
+        return `<button class="nav-btn" data-nav="${it.key}" aria-label="${it.label}" title="${it.label}">
+          ${getNavIconSVG(it.key, active)}
+        </button>`;
+      }).join('');
+
+      nav.querySelectorAll('[data-nav]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          ui.tab = btn.dataset.nav;
+          ui.playingVideoKey = null;
+          if (ui.tab === 'music') ui.musicSubView = 'today';
+          renderAll();
+          document.getElementById('mainView').scrollTop = 0;
+        });
+      });
+    }
+
+    // =========================================================
+    // Helpers
+    // =========================================================
+    function chunkArray(arr, size) {
+      const chunks = [];
+      for (let i = 0; i < arr.length; i += size) {
+        chunks.push(arr.slice(i, i + size));
+      }
+      return chunks;
+    }
+
+    function renderBudgetPieSVG() {
+      const ymPrefix = TODAY.slice(0, 7);
+      const totals = {};
+      let sum = 0;
+      state.budgets.forEach(b => {
+        if (b.type === 'expense' && b.date.startsWith(ymPrefix)) {
+          totals[b.category] = (totals[b.category] || 0) + Number(b.amount || 0);
+          sum += Number(b.amount || 0);
+        }
+      });
+
+      if (sum === 0) {
+        return `<div class="flex flex-col items-center justify-center h-[112px] text-xs text-inkLight">
+          <div class="w-20 h-20 rounded-full border border-dashed border-inkMain/30 flex items-center justify-center">支出なし</div>
+        </div>`;
+      }
+
+      const entries = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+      const cx = 60, cy = 60, r = 48;
+      let startAngle = -Math.PI / 2;
+      let slices = '';
+      let labels = '';
+
+      entries.forEach(([cat, val]) => {
+        const frac = val / sum;
+        const sweep = frac * Math.PI * 2;
+        const endAngle = startAngle + sweep;
+        const x1 = cx + r * Math.cos(startAngle);
+        const y1 = cy + r * Math.sin(startAngle);
+        const x2 = cx + r * Math.cos(endAngle);
+        const y2 = cy + r * Math.sin(endAngle);
+        const largeArc = sweep > Math.PI ? 1 : 0;
+        const color = CATEGORY_COLORS[cat] || '#D4A9A9';
+
+        if (entries.length === 1) {
+          slices += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${color}" stroke="#FFFFFF" stroke-width="1.5"/>`;
+        } else {
+          slices += `<path d="M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z" fill="${color}" stroke="#FFFFFF" stroke-width="1.4"/>`;
+        }
+
+        if (frac >= 0.14) {
+          const mid = startAngle + sweep / 2;
+          const lr = r * 0.58;
+          const lx = cx + lr * Math.cos(mid);
+          const ly = cy + lr * Math.sin(mid);
+          const textColor = (color === '#565656' || color === '#A88282' || color === '#8A8282') ? '#FFFFFF' : '#565656';
+          labels += `<text x="${lx.toFixed(1)}" y="${(ly + 3.5).toFixed(1)}" text-anchor="middle" font-size="9.5" fill="${textColor}" font-family="Hina Mincho, serif">${escapeHTML(cat)}</text>`;
+        }
+        startAngle = endAngle;
+      });
+
+      const topLegend = entries.slice(0, 3).map(([cat, val]) => {
+        const pct = Math.round((val / sum) * 100);
+        return `<span class="inline-flex items-center gap-1 text-[10px] text-inkLight">
+          <span class="w-2 h-2 rounded-full inline-block" style="background:${CATEGORY_COLORS[cat] || '#D4A9A9'}"></span>${escapeHTML(cat)} ${pct}%
+        </span>`;
+      }).join('');
+
+      return `
+        <div class="flex flex-col items-center">
+          <svg viewBox="0 0 120 120" class="w-[106px] h-[106px]">
+            ${slices}
+            ${labels}
+          </svg>
+          <div class="flex flex-wrap justify-center gap-x-2 gap-y-0.5 mt-1">${topLegend}</div>
+        </div>
+      `;
+    }
+
+    function renderCloudStatusPill(id) {
+      const connected = Boolean(gsync.accessToken);
+      const dotColor = gsync.syncing ? '#D4A9A9' : (connected ? '#7BA37F' : '#B5AAAA');
+      const label = gsync.syncing ? '同期中...' : (connected ? 'Drive 同期済' : 'Google 同期');
+      return `<button id="${id}" class="pill-btn px-2.5 py-1 text-[11px] bg-white text-inkMain hover:bg-roseSoft cursor-pointer inline-flex items-center gap-1.5" title="Google Drive・カレンダー同期設定">
+        <span class="w-2 h-2 rounded-full inline-block" style="background:${dotColor}"></span>
+        <span>${label}</span>
+      </button>`;
+    }
+
+    // =========================================================
+    // 1. HOME VIEW
+    // =========================================================
+    function renderHome() {
+      const todayTodos = state.todos.filter(t => !t.done && t.date <= TODAY);
+      const todoCols = chunkArray(todayTodos, 2);
+      if (todoCols.length < 2) {
+        while (todoCols.length < 2) todoCols.push([]);
+      }
+
+      const targetD = parseYMD(state.countdown.date);
+      const todayD = parseYMD(TODAY);
+      const diffDays = Math.round((targetD - todayD) / (1000 * 60 * 60 * 24));
+      let dLabel = 'D-DAY';
+      if (diffDays > 0) dLabel = `D-${diffDays}`;
+      else if (diffDays < 0) dLabel = `D+${Math.abs(diffDays)}`;
+
+      const todayEvents = state.schedules
+        .filter(s => s.date === TODAY)
+        .sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
+
+      const pxPerHour = 20;
+      const hourTicks = [0, 3, 6, 9, 12, 15, 18, 21, 24].map(h => {
+        const top = h * pxPerHour;
+        return `<div class="absolute left-0 right-0 flex items-center" style="top:${top}px">
+          <span class="text-[10px] text-inkLight w-8 leading-none">${h}:00</span>
+          <div class="flex-1 border-t border-dashed border-inkMain/15"></div>
+        </div>`;
+      }).join('');
+
+      const eventBlocks = todayEvents.map(ev => {
+        const startMin = timeToMinutes(ev.start);
+        const endMin = Math.max(startMin + 45, timeToMinutes(ev.end));
+        const top = (startMin / 60) * pxPerHour;
+        const height = Math.max(22, ((endMin - startMin) / 60) * pxPerHour);
+        return `<div data-home-sched="${ev.id}" class="absolute left-10 right-1 rounded-lg bg-roseSoft border-[0.8px] border-roseMain px-2 py-0.5 cursor-pointer hover:bg-roseMain/35 transition" style="top:${top}px; height:${height}px;">
+          <div class="text-[11px] leading-tight text-inkMain truncate">${escapeHTML(ev.title)}</div>
+          ${height >= 30 ? `<div class="text-[9px] text-inkLight leading-tight">${escapeHTML(ev.start)}–${escapeHTML(ev.end)}</div>` : ''}
+        </div>`;
+      }).join('');
+
+      return `
+        <div class="space-y-4">
+          <!-- Weather & Date Header -->
+          <header class="relative pt-1 pb-1 text-center">
+            <div class="absolute right-0 top-0">
+              <button id="homeGoogleSyncBtn" class="pill-btn px-2.5 py-1 text-[11px] bg-white text-inkMain hover:bg-roseSoft cursor-pointer inline-flex items-center gap-1.5" title="Google Drive・カレンダー同期設定">
+                <span class="w-2 h-2 rounded-full inline-block" style="background:${gsync.syncing ? '#D4A9A9' : (gsync.accessToken ? '#7BA37F' : '#B5AAAA')}"></span>
+                <span>${gsync.syncing ? '同期中...' : (gsync.accessToken ? 'Drive 同期済' : 'Google 同期')}</span>
+              </button>
+            </div>
+            <button id="weatherRefreshBtn" class="inline-flex items-center justify-center gap-2.5 group cursor-pointer bg-transparent border-0 mt-5" title="タップして天気を更新">
+              <span class="text-[2.1rem] tracking-wide text-inkMain leading-none">${state.weather.temp}°C</span>
+              <span class="transition-transform group-hover:scale-105">${renderWeatherIcon(state.weather.code)}</span>
+            </button>
+            <div class="text-[1.15rem] tracking-[0.2em] text-inkMain/90 mt-1">${formatShortDateDot(TODAY)}</div>
+          </header>
+
+          <!-- ToDo Horizontal Card -->
+          <section class="card p-3.5">
+            <div class="flex items-center justify-between mb-2 px-1">
+              <button data-jump="todo" class="text-[1.1rem] tracking-wider text-inkMain hover:text-roseDeep transition bg-transparent border-0 cursor-pointer p-0">ToDo</button>
+            </div>
+            <div class="todo-h-track no-scrollbar border-t border-inkMain/10 pt-2">
+              ${todayTodos.length === 0
+                ? `<div class="w-full py-4 text-center text-sm text-inkLight">今日のTODOはすべて完了しました</div>`
+                : todoCols.map(col => `
+                  <div class="todo-col space-y-2.5">
+                    ${col.map(t => `
+                      <label class="flex items-start gap-2 cursor-pointer group">
+                        <input type="checkbox" class="custom-check" data-toggle-todo="${t.id}" ${t.done ? 'checked' : ''}/>
+                        <span class="text-[0.94rem] leading-snug text-inkMain group-hover:text-roseDeep transition truncate">${escapeHTML(t.title)}</span>
+                      </label>
+                    `).join('')}
+                  </div>
+                `).join('')
+              }
+            </div>
+          </section>
+
+          <!-- Bottom 2-Column Layout -->
+          <div class="grid grid-cols-2 gap-3.5 items-stretch">
+            <!-- Left: Vertical Scrollable Schedule -->
+            <section class="card p-3 flex flex-col h-[312px]">
+              <div class="flex items-center justify-between mb-1.5">
+                <button data-jump="schedule" class="text-[1.05rem] tracking-wide text-inkMain hover:text-roseDeep transition bg-transparent border-0 cursor-pointer p-0">Schedule</button>
+              </div>
+              <div class="relative flex-1 overflow-y-auto thin-scroll pr-1" id="homeScheduleScroll">
+                <div class="relative" style="height:${24 * pxPerHour + 14}px;">
+                  ${hourTicks}
+                  ${eventBlocks}
+                </div>
+              </div>
+            </section>
+
+            <!-- Right: Countdown + Budget Pie -->
+            <div class="flex flex-col gap-3.5 h-[312px]">
+              <button id="countdownCard" class="card p-3.5 text-center flex flex-col items-center justify-center flex-1 cursor-pointer hover:border-roseDeep transition group bg-white">
+                <div class="text-[1.15rem] tracking-[0.14em] text-inkMain group-hover:text-roseDeep transition truncate max-w-full">${escapeHTML(state.countdown.title)}</div>
+                <div class="text-[2rem] tracking-wider text-roseDeep leading-tight mt-0.5">${dLabel}</div>
+                <div class="text-[10px] text-inkLight mt-1">${escapeHTML(state.countdown.date.replace(/-/g, '.'))} · タップで編集</div>
+              </button>
+
+              <div data-jump="budget" class="card p-3 flex flex-col items-center justify-between cursor-pointer hover:border-roseDeep transition">
+                <div class="w-full flex items-center justify-between mb-0.5">
+                  <span class="text-[1rem] tracking-wide text-inkMain">Budget</span>
+                  <span class="text-[10px] text-inkLight">${parseYMD(TODAY).getMonth() + 1}月</span>
+                </div>
+                ${renderBudgetPieSVG()}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindHomeEvents() {
+      const syncBtn = document.getElementById('homeGoogleSyncBtn');
+      if (syncBtn) syncBtn.addEventListener('click', openGoogleSyncModal);
+
+      const weatherBtn = document.getElementById('weatherRefreshBtn');
+      if (weatherBtn) weatherBtn.addEventListener('click', () => fetchWeather(true));
+
+      document.querySelectorAll('[data-jump]').forEach(el => {
+        el.addEventListener('click', () => {
+          ui.tab = el.dataset.jump;
+          renderAll();
+          document.getElementById('mainView').scrollTop = 0;
+        });
+      });
+
+      document.querySelectorAll('[data-toggle-todo]').forEach(cb => {
+        cb.addEventListener('change', () => toggleTodo(cb.dataset.toggleTodo));
+      });
+
+      document.querySelectorAll('[data-home-sched]').forEach(el => {
+        el.addEventListener('click', () => openScheduleModal(el.dataset.homeSched));
+      });
+
+      const cdCard = document.getElementById('countdownCard');
+      if (cdCard) cdCard.addEventListener('click', openCountdownModal);
+
+      const schedScroll = document.getElementById('homeScheduleScroll');
+      if (schedScroll) schedScroll.scrollTop = 105;
+    }
+
+    function openCountdownModal() {
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg tracking-wider text-inkMain">カウントダウン編集</h3>
+          <button id="closeModalBtn" class="text-inkLight text-xl leading-none bg-transparent border-0 cursor-pointer">×</button>
+        </div>
+        <form id="countdownForm" class="space-y-3.5">
+          <div>
+            <label class="block text-xs text-inkLight mb-1">タイトル</label>
+            <input type="text" name="title" class="field-input" value="${escapeHTML(state.countdown.title)}" placeholder="例：GSAT、期末テスト" required />
+          </div>
+          <div>
+            <label class="block text-xs text-inkLight mb-1">目標日</label>
+            <input type="date" name="date" class="field-input" value="${escapeHTML(state.countdown.date)}" required />
+          </div>
+          <div class="pt-2 flex gap-2">
+            <button type="button" id="cancelCountdown" class="pill-btn flex-1 py-2 text-sm text-inkMain bg-white cursor-pointer">キャンセル</button>
+            <button type="submit" class="primary-btn flex-1 py-2 text-sm cursor-pointer">保存</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+      document.getElementById('cancelCountdown').addEventListener('click', closeModal);
+      document.getElementById('countdownForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        state.countdown.title = String(fd.get('title') || 'GSAT').trim();
+        state.countdown.date = String(fd.get('date') || TODAY);
+        saveState();
+        closeModal();
+        renderMain();
+        showToast('カウントダウンを更新しました');
+      });
+    }
+
+    // =========================================================
+    // 2. BUDGET VIEW
+    // =========================================================
+    function getMonthExpenseMap(year, month) {
+      const prefix = `${year}-${String(month + 1).padStart(2, '0')}`;
+      const map = {};
+      let maxSpend = 0;
+      state.budgets.forEach(b => {
+        if (b.type === 'expense' && b.date.startsWith(prefix)) {
+          map[b.date] = (map[b.date] || 0) + Number(b.amount || 0);
+          if (map[b.date] > maxSpend) maxSpend = map[b.date];
+        }
+      });
+      return { map, maxSpend };
+    }
+
+    function renderBudgetMonthGrid(year, month) {
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const { map, maxSpend } = getMonthExpenseMap(year, month);
+      const scaleMax = Math.max(maxSpend, 600);
+
+      let cells = '';
+      for (let i = 0; i < firstDay; i++) {
+        cells += `<div></div>`;
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ymd = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const spend = map[ymd] || 0;
+        const isSelected = ui.budgetSelectedDate === ymd;
+        const isToday = ymd === TODAY;
+
+        let bgStyle = 'background: transparent; color: #565656;';
+        if (spend > 0) {
+          const ratio = Math.min(1, spend / scaleMax);
+          if (ratio < 0.7) {
+            const alpha = (0.25 + ratio * 0.95).toFixed(2);
+            bgStyle = `background: rgba(212, 169, 169, ${alpha}); color: ${ratio > 0.45 ? '#FFFFFF' : '#565656'};`;
+          } else {
+            const deepAlpha = (0.68 + (ratio - 0.7) * 1.0).toFixed(2);
+            bgStyle = `background: rgba(140, 96, 96, ${Math.min(0.95, deepAlpha)}); color: #FFFFFF;`;
+          }
+        }
+
+        const ringClass = isSelected
+          ? 'ring-2 ring-inkMain ring-offset-1'
+          : (isToday ? 'border-inkMain/70' : 'border-inkMain/25');
+
+        cells += `
+          <div class="flex justify-center">
+            <button data-budget-day="${ymd}" class="w-8 h-8 rounded-full border ${ringClass} text-xs flex items-center justify-center cursor-pointer transition hover:scale-105" style="${bgStyle}" title="${ymd}${spend ? ' · 支出 NTD ' + spend : ''}">
+              ${d}
+            </button>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="grid grid-cols-7 gap-y-2 text-center mb-1.5 text-[11px] text-inkLight">
+          <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
+        </div>
+        <div class="grid grid-cols-7 gap-y-2">
+          ${cells}
+        </div>
+      `;
+    }
+
+    function renderBudget() {
+      const year = ui.budgetViewYear;
+      const month = ui.budgetViewMonth;
+      const prefix = `${year}-${String(month + 1).padStart(2, '0')}`;
+
+      const dayRecords = state.budgets.filter(b => b.date === ui.budgetSelectedDate);
+
+      let monthIncome = 0;
+      let monthExpense = 0;
+      state.budgets.forEach(b => {
+        if (b.date.startsWith(prefix)) {
+          if (b.type === 'income') monthIncome += Number(b.amount || 0);
+          else monthExpense += Number(b.amount || 0);
+        }
+      });
+      const monthNet = monthIncome - monthExpense;
+
+      return `
+        <div class="space-y-4">
+          <header class="text-center pt-1">
+            <h1 class="text-[1.6rem] tracking-[0.22em] text-inkMain font-normal">BUDGET</h1>
+          </header>
+
+          <!-- Month Calendar -->
+          <section class="card p-3.5" id="budgetCalCard">
+            <div class="flex items-center justify-between mb-3 px-1">
+              <button id="budgetPrevMonth" class="w-7 h-7 rounded-full border border-inkMain/20 flex items-center justify-center text-inkMain hover:bg-roseSoft cursor-pointer bg-white">‹</button>
+              <div class="text-center">
+                <span class="text-[1.05rem] tracking-widest text-inkMain">${year}年 ${month + 1}月</span>
+              </div>
+              <button id="budgetNextMonth" class="w-7 h-7 rounded-full border border-inkMain/20 flex items-center justify-center text-inkMain hover:bg-roseSoft cursor-pointer bg-white">›</button>
+            </div>
+            ${renderBudgetMonthGrid(year, month)}
+            <div class="flex items-center justify-end gap-1.5 mt-3 pt-2 border-t border-inkMain/10 text-[10px] text-inkLight">
+              <span>少</span>
+              <span class="w-3 h-3 rounded-full border border-inkMain/25 inline-block"></span>
+              <span class="w-3 h-3 rounded-full inline-block" style="background:rgba(212,169,169,0.4)"></span>
+              <span class="w-3 h-3 rounded-full inline-block" style="background:rgba(212,169,169,0.85)"></span>
+              <span class="w-3 h-3 rounded-full inline-block" style="background:rgba(140,96,96,0.9)"></span>
+              <span>多</span>
+            </div>
+          </section>
+
+          <!-- Selected Day Records -->
+          <section class="card p-3.5">
+            <div class="flex items-center justify-between border-b border-inkMain/15 pb-2 mb-2">
+              <span class="text-[1.05rem] tracking-wide text-inkMain">${formatMDWeek(ui.budgetSelectedDate)}</span>
+              <span class="text-[11px] text-inkLight">${dayRecords.length} 件</span>
+            </div>
+            <div class="max-h-[145px] overflow-y-auto thin-scroll space-y-2 pr-1">
+              ${dayRecords.length === 0
+                ? `<div class="py-6 text-center text-sm text-inkLight">この日の記録はありません</div>`
+                : dayRecords.map(rec => `
+                  <div class="flex items-center justify-between py-1.5 px-2 rounded-xl hover:bg-roseMist transition group">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="text-[10px] px-2 py-0.5 rounded-full bg-roseSoft text-inkMain shrink-0">${escapeHTML(rec.category)}</span>
+                      <span class="text-[0.98rem] text-inkMain truncate">${escapeHTML(rec.title)}</span>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <span class="text-[0.95rem] ${rec.type === 'income' ? 'text-roseDeep' : 'text-inkMain'}">
+                        ${rec.type === 'income' ? '+' : '-'}NTD ${Number(rec.amount).toLocaleString()}
+                      </span>
+                      <button data-edit-budget="${rec.id}" class="text-xs text-inkLight hover:text-inkMain bg-transparent border-0 cursor-pointer px-1" title="編集">✎</button>
+                      <button data-del-budget="${rec.id}" class="text-xs text-inkLight hover:text-roseDeep bg-transparent border-0 cursor-pointer px-1" title="削除">×</button>
+                    </div>
+                  </div>
+                `).join('')
+              }
+            </div>
+          </section>
+
+          <!-- Monthly Summary -->
+          <section class="card p-3.5">
+            <div class="text-sm text-inkLight mb-2.5">${month + 1}月まとめ</div>
+            <div class="grid grid-cols-3 text-center divide-x divide-inkMain/15">
+              <div>
+                <div class="text-xs text-inkLight mb-0.5">+</div>
+                <div class="text-[1.15rem] text-roseDeep">${monthIncome.toLocaleString()}</div>
+              </div>
+              <div>
+                <div class="text-xs text-inkLight mb-0.5">-</div>
+                <div class="text-[1.15rem] text-inkMain">${monthExpense.toLocaleString()}</div>
+              </div>
+              <div>
+                <div class="text-xs text-inkLight mb-0.5">=</div>
+                <div class="text-[1.15rem] ${monthNet >= 0 ? 'text-inkMain' : 'text-roseDeep'}">${monthNet.toLocaleString()}</div>
+              </div>
+            </div>
+          </section>
+
+          <button id="addBudgetBtn" class="primary-btn w-full py-2.5 text-[1rem] tracking-widest cursor-pointer">
+            記録を追加
+          </button>
+        </div>
+      `;
+    }
+
+    function shiftBudgetMonth(delta) {
+      const d = new Date(ui.budgetViewYear, ui.budgetViewMonth + delta, 1);
+      ui.budgetViewYear = d.getFullYear();
+      ui.budgetViewMonth = d.getMonth();
+      renderMain();
+    }
+
+    function bindBudgetEvents() {
+      document.getElementById('budgetPrevMonth').addEventListener('click', () => shiftBudgetMonth(-1));
+      document.getElementById('budgetNextMonth').addEventListener('click', () => shiftBudgetMonth(1));
+      document.getElementById('addBudgetBtn').addEventListener('click', () => openBudgetModal());
+
+      const calCard = document.getElementById('budgetCalCard');
+      attachHorizontalSwipe(calCard, () => shiftBudgetMonth(1), () => shiftBudgetMonth(-1));
+
+      document.querySelectorAll('[data-budget-day]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          ui.budgetSelectedDate = btn.dataset.budgetDay;
+          renderMain();
+        });
+      });
+
+      document.querySelectorAll('[data-edit-budget]').forEach(btn => {
+        btn.addEventListener('click', () => openBudgetModal(btn.dataset.editBudget));
+      });
+
+      document.querySelectorAll('[data-del-budget]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.budgets = state.budgets.filter(b => b.id !== btn.dataset.delBudget);
+          saveState();
+          renderMain();
+          showToast('記録を削除しました');
+        });
+      });
+    }
+
+    function openBudgetModal(editId = null) {
+      const existing = editId ? state.budgets.find(b => b.id === editId) : null;
+      const typeVal = existing ? existing.type : 'expense';
+      const catVal = existing ? existing.category : '食事';
+
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg tracking-wider text-inkMain">${existing ? '記録を編集' : '記録を追加'}</h3>
+          <button id="closeModalBtn" class="text-inkLight text-xl leading-none bg-transparent border-0 cursor-pointer">×</button>
+        </div>
+        <form id="budgetForm" class="space-y-3.5">
+          <div class="grid grid-cols-2 gap-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="type" value="expense" class="hidden peer" ${typeVal === 'expense' ? 'checked' : ''} />
+              <div class="pill-btn py-2 text-center text-sm bg-white text-inkMain peer-checked:bg-inkMain peer-checked:text-white peer-checked:border-inkMain">支出 (-)</div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="type" value="income" class="hidden peer" ${typeVal === 'income' ? 'checked' : ''} />
+              <div class="pill-btn py-2 text-center text-sm bg-white text-inkMain peer-checked:bg-roseMain peer-checked:text-white peer-checked:border-roseDeep">収入 (+)</div>
+            </label>
+          </div>
+          <div>
+            <label class="block text-xs text-inkLight mb-1">タイトル</label>
+            <input type="text" name="title" class="field-input" value="${existing ? escapeHTML(existing.title) : ''}" placeholder="例：昼食、お小遣い" required />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs text-inkLight mb-1">金額 (NTD)</label>
+              <input type="number" name="amount" min="1" step="1" class="field-input" value="${existing ? existing.amount : ''}" placeholder="50" required />
+            </div>
+            <div>
+              <label class="block text-xs text-inkLight mb-1">日付</label>
+              <input type="date" name="date" class="field-input" value="${existing ? existing.date : ui.budgetSelectedDate}" required />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs text-inkLight mb-1.5">カテゴリー</label>
+            <div class="grid grid-cols-3 gap-2">
+              ${BUDGET_CATEGORIES.map(c => `
+                <label class="cursor-pointer">
+                  <input type="radio" name="category" value="${c}" class="hidden peer" ${catVal === c ? 'checked' : ''} />
+                  <div class="pill-btn py-1.5 text-center text-sm bg-white text-inkMain peer-checked:bg-roseSoft peer-checked:border-roseDeep">${c}</div>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+          <div class="pt-2 flex gap-2">
+            <button type="button" id="cancelBudgetBtn" class="pill-btn flex-1 py-2 text-sm text-inkMain bg-white cursor-pointer">キャンセル</button>
+            <button type="submit" class="primary-btn flex-1 py-2 text-sm cursor-pointer">保存</button>
+          </div>
+        </form>
+      `);
+
+      document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+      document.getElementById('cancelBudgetBtn').addEventListener('click', closeModal);
+      document.getElementById('budgetForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const rec = {
+          id: existing ? existing.id : 'b_' + Date.now(),
+          type: String(fd.get('type') || 'expense'),
+          title: String(fd.get('title') || '').trim(),
+          amount: Math.max(0, Number(fd.get('amount') || 0)),
+          date: String(fd.get('date') || ui.budgetSelectedDate),
+          category: String(fd.get('category') || '食事')
+        };
+        if (existing) {
+          state.budgets = state.budgets.map(b => b.id === existing.id ? rec : b);
+        } else {
+          state.budgets.unshift(rec);
+        }
+        ui.budgetSelectedDate = rec.date;
+        const dObj = parseYMD(rec.date);
+        ui.budgetViewYear = dObj.getFullYear();
+        ui.budgetViewMonth = dObj.getMonth();
+        saveState();
+        closeModal();
+        renderMain();
+        showToast(existing ? '記録を更新しました' : '記録を追加しました');
+      });
+    }
+
+    // =========================================================
+    // 3. TODO VIEW
+    // =========================================================
+    function toggleTodo(id) {
+      state.todos = state.todos.map(t => {
+        if (t.id !== id) return t;
+        const nextDone = !t.done;
+        return { ...t, done: nextDone, doneDate: nextDone ? TODAY : null };
+      });
+      saveState();
+      renderMain();
+    }
+
+    function renderTodoSectionBox(title, subtitle, items, isDoneBox = false) {
+      const cols = chunkArray(items, 3);
+      if (cols.length < 2 && items.length > 0) cols.push([]);
+
+      return `
+        <section class="card p-3">
+          <div class="flex items-center justify-between mb-2 px-1">
+            <div class="flex items-baseline gap-2">
+              <span class="text-[1.02rem] tracking-wide text-inkMain">${escapeHTML(title)}</span>
+              ${subtitle ? `<span class="text-[11px] text-inkLight">${escapeHTML(subtitle)}</span>` : ''}
+            </div>
+            <span class="text-[11px] text-inkLight">${items.length} 件</span>
+          </div>
+          <div class="todo-h-track no-scrollbar border-t border-inkMain/10 pt-2 min-h-[78px]">
+            ${items.length === 0
+              ? `<div class="w-full py-5 text-center text-xs text-inkLight">${isDoneBox ? '今日の完了項目はまだありません' : 'TODOはありません'}</div>`
+              : cols.map(col => `
+                <div class="todo-col space-y-2">
+                  ${col.map(t => `
+                    <div class="flex items-start justify-between gap-1 group">
+                      <label class="flex items-start gap-2 cursor-pointer min-w-0 flex-1">
+                        <input type="checkbox" class="custom-check" data-toggle-todo="${t.id}" ${t.done ? 'checked' : ''} />
+                        <div class="min-w-0">
+                          <div class="text-[0.92rem] leading-snug truncate ${t.done ? 'line-through text-inkLight' : 'text-inkMain'}">${escapeHTML(t.title)}</div>
+                          <div class="text-[10px] text-inkLight">${escapeHTML(t.category)} · ${t.date.slice(5).replace('-', '/')}</div>
+                        </div>
+                      </label>
+                      <button data-del-todo="${t.id}" class="text-xs text-inkLight/70 hover:text-roseDeep bg-transparent border-0 cursor-pointer px-0.5 leading-none mt-0.5" title="削除">×</button>
+                    </div>
+                  `).join('')}
+                </div>
+              `).join('')
+            }
+          </div>
+        </section>
+      `;
+    }
+
+    function renderTodo() {
+      const doneToday = state.todos.filter(t => t.done && t.doneDate === TODAY);
+      const filterFn = t => !t.done && (ui.todoFilter === 'すべて' || t.category === ui.todoFilter);
+
+      const todayList = state.todos.filter(t => filterFn(t) && t.date === TODAY);
+      const overdueList = state.todos.filter(t => filterFn(t) && t.date < TODAY);
+      const futureList = state.todos.filter(t => filterFn(t) && t.date > TODAY);
+
+      const filters = ['すべて', '学校', 'その他'];
+
+      return `
+        <div class="space-y-3.5">
+          <header class="text-center pt-1">
+            <h1 class="text-[1.6rem] tracking-[0.22em] text-inkMain font-normal">TODO</h1>
+          </header>
+
+          ${renderTodoSectionBox('Done list', '今日の達成', doneToday, true)}
+
+          <button id="addTodoBtn" class="primary-btn w-full py-2.5 text-[0.98rem] tracking-widest cursor-pointer">
+            + Todoを追加
+          </button>
+
+          <div class="flex items-center gap-2 pt-0.5">
+            ${filters.map(f => {
+              const active = ui.todoFilter === f;
+              return `<button data-todo-filter="${f}" class="pill-btn px-3.5 py-1 text-xs cursor-pointer ${active ? 'bg-roseMain text-white border-roseDeep' : 'bg-white text-inkMain'}">${f}</button>`;
+            }).join('')}
+          </div>
+
+          ${renderTodoSectionBox('今日', formatMDWeek(TODAY), todayList)}
+          ${renderTodoSectionBox('期限切れ', '未完了', overdueList)}
+          ${renderTodoSectionBox('予定', 'これからのTODO', futureList)}
+        </div>
+      `;
+    }
+
+    function bindTodoEvents() {
+      document.getElementById('addTodoBtn').addEventListener('click', openTodoModal);
+      document.querySelectorAll('[data-todo-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          ui.todoFilter = btn.dataset.todoFilter;
+          renderMain();
+        });
+      });
+      document.querySelectorAll('[data-toggle-todo]').forEach(cb => {
+        cb.addEventListener('change', () => toggleTodo(cb.dataset.toggleTodo));
+      });
+      document.querySelectorAll('[data-del-todo]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.todos = state.todos.filter(t => t.id !== btn.dataset.delTodo);
+          saveState();
+          renderMain();
+          showToast('TODOを削除しました');
+        });
+      });
+    }
+
+    function openTodoModal() {
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg tracking-wider text-inkMain">+ Todoを追加</h3>
+          <button id="closeModalBtn" class="text-inkLight text-xl leading-none bg-transparent border-0 cursor-pointer">×</button>
+        </div>
+        <form id="todoForm" class="space-y-3.5">
+          <div>
+            <label class="block text-xs text-inkLight mb-1">タイトル</label>
+            <input type="text" name="title" class="field-input" placeholder="例：生物の過去問、プレゼント" required />
+          </div>
+          <div>
+            <label class="block text-xs text-inkLight mb-1.5">カテゴリー</label>
+            <div class="grid grid-cols-2 gap-2">
+              ${TODO_CATEGORIES.map((c, idx) => `
+                <label class="cursor-pointer">
+                  <input type="radio" name="category" value="${c}" class="hidden peer" ${idx === 0 ? 'checked' : ''} />
+                  <div class="pill-btn py-2 text-center text-sm bg-white text-inkMain peer-checked:bg-roseSoft peer-checked:border-roseDeep">${c}</div>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs text-inkLight mb-1">日付</label>
+            <input type="date" name="date" class="field-input" value="${TODAY}" required />
+          </div>
+          <div class="pt-2 flex gap-2">
+            <button type="button" id="cancelTodoBtn" class="pill-btn flex-1 py-2 text-sm text-inkMain bg-white cursor-pointer">キャンセル</button>
+            <button type="submit" class="primary-btn flex-1 py-2 text-sm cursor-pointer">追加</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+      document.getElementById('cancelTodoBtn').addEventListener('click', closeModal);
+      document.getElementById('todoForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        state.todos.unshift({
+          id: 't_' + Date.now(),
+          title: String(fd.get('title') || '').trim(),
+          category: String(fd.get('category') || '学校'),
+          date: String(fd.get('date') || TODAY),
+          done: false,
+          doneDate: null
+        });
+        saveState();
+        closeModal();
+        renderMain();
+        showToast('TODOを追加しました');
+      });
+    }
+
+    // =========================================================
+    // 4. SCHEDULE VIEW (Split 0:00–12:00 & 12:00–24:00 Timeline)
+    // =========================================================
+    function renderScheduleHalfAxis(events, startHour, endHour) {
+      const totalHours = endHour - startHour;
+      const heightPx = 310;
+      const pxPerMin = heightPx / (totalHours * 60);
+
+      const ticks = [];
+      for (let h = startHour; h <= endHour; h += 3) {
+        const y = (h - startHour) * 60 * pxPerMin;
+        ticks.push(`<div class="absolute left-0 right-0 flex items-center pointer-events-none" style="top:${y}px">
+          <div class="w-1 h-1 rounded-full bg-inkMain/30 -ml-[2.5px]"></div>
+          <span class="text-[9px] text-inkLight ml-1.5 leading-none">${h}:00</span>
+        </div>`);
+      }
+
+      const blocks = events.map(ev => {
+        const sMin = timeToMinutes(ev.start);
+        const eMin = Math.max(sMin + 40, timeToMinutes(ev.end));
+        const winStart = startHour * 60;
+        const winEnd = endHour * 60;
+        if (eMin <= winStart || sMin >= winEnd) return '';
+        const clampedStart = Math.max(sMin, winStart);
+        const clampedEnd = Math.min(eMin, winEnd);
+        const top = (clampedStart - winStart) * pxPerMin;
+        const h = Math.max(26, (clampedEnd - clampedStart) * pxPerMin);
+
+        return `<button data-edit-sched="${ev.id}" class="absolute left-10 right-1 text-left rounded-lg bg-white border-[0.75px] border-inkMain/30 px-2 py-0.5 hover:border-roseDeep hover:bg-roseMist transition cursor-pointer overflow-hidden" style="top:${top}px; height:${h}px;">
+          <div class="text-[0.82rem] leading-tight text-inkMain truncate">${escapeHTML(ev.title)}</div>
+          ${h >= 34 ? `<div class="text-[9.5px] text-roseDeep leading-tight">${escapeHTML(ev.start)}–${escapeHTML(ev.end)}</div>` : ''}
+        </button>`;
+      }).join('');
+
+      return `
+        <div class="flex flex-col">
+          <div class="text-xs text-inkMain mb-1.5">${startHour}:00</div>
+          <div class="relative ml-2 border-l border-inkMain/40" style="height:${heightPx}px;">
+            ${ticks.join('')}
+            ${blocks}
+          </div>
+          <div class="text-xs text-inkMain mt-1.5">${endHour}:00</div>
+        </div>
+      `;
+    }
+
+    function renderSchedule() {
+      const year = ui.scheduleViewYear;
+      const month = ui.scheduleViewMonth;
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const eventDates = new Set(state.schedules.map(s => s.date));
+
+      let cells = '';
+      for (let i = 0; i < firstDay; i++) cells += `<div></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ymd = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const isSel = ui.scheduleSelectedDate === ymd;
+        const hasEv = eventDates.has(ymd);
+        cells += `
+          <div class="flex justify-center">
+            <button data-sched-day="${ymd}" class="w-8 h-8 rounded-full border text-xs flex flex-col items-center justify-center cursor-pointer transition ${
+              isSel
+                ? 'bg-inkMain text-white border-inkMain'
+                : (hasEv ? 'bg-roseSoft text-inkMain border-roseMain' : 'bg-transparent text-inkMain border-inkMain/25 hover:border-roseDeep')
+            }">
+              <span class="leading-none">${d}</span>
+            </button>
+          </div>
+        `;
+      }
+
+      const dayEvents = state.schedules.filter(s => s.date === ui.scheduleSelectedDate);
+
+      return `
+        <div class="space-y-4">
+          <header class="relative text-center pt-1">
+            <h1 class="text-[1.6rem] tracking-[0.22em] text-inkMain font-normal">SCHEDULE</h1>
+            <div class="absolute right-0 top-2">
+              <button id="gcalSyncBtn" class="pill-btn px-2.5 py-1 text-[11px] bg-white text-inkMain hover:bg-roseSoft cursor-pointer inline-flex items-center gap-1.5" title="Google Drive・カレンダー同期設定">
+                <span class="w-2 h-2 rounded-full inline-block" style="background:${gsync.syncing ? '#D4A9A9' : (gsync.accessToken ? '#7BA37F' : '#B5AAAA')}"></span>
+                <span>${gsync.syncing ? '同期中...' : (gsync.accessToken ? 'Drive 同期済' : 'Google 同期')}</span>
+              </button>
+            </div>
+          </header>
+
+          <!-- Calendar Card -->
+          <section class="card p-3.5" id="schedCalCard">
+            <div class="flex items-center justify-between mb-3 px-1">
+              <button id="schedPrevMonth" class="w-7 h-7 rounded-full border border-inkMain/20 flex items-center justify-center text-inkMain hover:bg-roseSoft cursor-pointer bg-white">‹</button>
+              <span class="text-[1.05rem] tracking-widest text-inkMain">${year}年 ${month + 1}月</span>
+              <button id="schedNextMonth" class="w-7 h-7 rounded-full border border-inkMain/20 flex items-center justify-center text-inkMain hover:bg-roseSoft cursor-pointer bg-white">›</button>
+            </div>
+            <div class="grid grid-cols-7 gap-y-2 text-center mb-1.5 text-[11px] text-inkLight">
+              <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
+            </div>
+            <div class="grid grid-cols-7 gap-y-2">${cells}</div>
+            <div class="flex items-center justify-end gap-3 mt-3 pt-2 border-t border-inkMain/10 text-[10px] text-inkLight">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-roseSoft border border-roseMain inline-block"></span>予定あり</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-inkMain inline-block"></span>選択中</span>
+            </div>
+          </section>
+
+          <div class="flex items-center justify-between px-1">
+            <span class="text-[1rem] text-inkMain">${formatMDWeek(ui.scheduleSelectedDate)}</span>
+            <button id="addScheduleBtn" class="pill-btn px-3 py-1 text-xs bg-roseMain text-white border-roseDeep cursor-pointer">+ 予定を追加</button>
+          </div>
+
+          <section class="card p-3.5">
+            <div class="grid grid-cols-2 gap-3">
+              ${renderScheduleHalfAxis(dayEvents, 0, 12)}
+              ${renderScheduleHalfAxis(dayEvents, 12, 24)}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function shiftScheduleMonth(delta) {
+      const d = new Date(ui.scheduleViewYear, ui.scheduleViewMonth + delta, 1);
+      ui.scheduleViewYear = d.getFullYear();
+      ui.scheduleViewMonth = d.getMonth();
+      renderMain();
+      if (gsync.accessToken) {
+        pullGoogleCalendarEvents().then(() => renderMain()).catch(() => {});
+      }
+    }
+
+    function bindScheduleEvents() {
+      document.getElementById('schedPrevMonth').addEventListener('click', () => shiftScheduleMonth(-1));
+      document.getElementById('schedNextMonth').addEventListener('click', () => shiftScheduleMonth(1));
+      document.getElementById('addScheduleBtn').addEventListener('click', () => openScheduleModal());
+      document.getElementById('gcalSyncBtn').addEventListener('click', openGoogleSyncModal);
+
+      attachHorizontalSwipe(document.getElementById('schedCalCard'), () => shiftScheduleMonth(1), () => shiftScheduleMonth(-1));
+
+      document.querySelectorAll('[data-sched-day]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          ui.scheduleSelectedDate = btn.dataset.schedDay;
+          renderMain();
+        });
+      });
+
+      document.querySelectorAll('[data-edit-sched]').forEach(btn => {
+        btn.addEventListener('click', () => openScheduleModal(btn.dataset.editSched));
+      });
+    }
+
+    function openScheduleModal(editId = null) {
+      const existing = editId ? state.schedules.find(s => s.id === editId) : null;
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg tracking-wider text-inkMain">${existing ? '予定を編集' : '+ 予定を追加'}</h3>
+          <button id="closeModalBtn" class="text-inkLight text-xl leading-none bg-transparent border-0 cursor-pointer">×</button>
+        </div>
+        <form id="scheduleForm" class="space-y-3.5">
+          <div>
+            <label class="block text-xs text-inkLight mb-1">タイトル</label>
+            <input type="text" name="title" class="field-input" value="${existing ? escapeHTML(existing.title) : ''}" placeholder="例：ランニング、塾" required />
+          </div>
+          <div>
+            <label class="block text-xs text-inkLight mb-1">日付</label>
+            <input type="date" name="date" class="field-input" value="${existing ? existing.date : ui.scheduleSelectedDate}" required />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs text-inkLight mb-1">開始時間</label>
+              <input type="time" name="start" class="field-input" value="${existing ? existing.start : '09:00'}" required />
+            </div>
+            <div>
+              <label class="block text-xs text-inkLight mb-1">終了時間</label>
+              <input type="time" name="end" class="field-input" value="${existing ? existing.end : '10:30'}" required />
+            </div>
+          </div>
+          <div class="pt-2 flex gap-2">
+            ${existing ? `<button type="button" id="delSchedBtn" class="pill-btn px-3.5 py-2 text-sm text-roseDeep bg-white cursor-pointer">削除</button>` : ''}
+            <button type="button" id="cancelSchedBtn" class="pill-btn flex-1 py-2 text-sm text-inkMain bg-white cursor-pointer">キャンセル</button>
+            <button type="submit" class="primary-btn flex-1 py-2 text-sm cursor-pointer">保存</button>
+          </div>
+        </form>
+      `);
+
+      document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+      document.getElementById('cancelSchedBtn').addEventListener('click', closeModal);
+      const delBtn = document.getElementById('delSchedBtn');
+      if (delBtn) {
+        delBtn.addEventListener('click', async () => {
+          if (existing.gcalId) await deleteScheduleEventFromGCal(existing.gcalId);
+          state.schedules = state.schedules.filter(s => s.id !== existing.id);
+          saveState();
+          closeModal();
+          renderMain();
+          showToast('予定を削除しました');
+        });
+      }
+
+      document.getElementById('scheduleForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        let item = {
+          id: existing ? existing.id : 's_' + Date.now(),
+          gcalId: existing ? existing.gcalId : undefined,
+          title: String(fd.get('title') || '').trim(),
+          date: String(fd.get('date') || ui.scheduleSelectedDate),
+          start: String(fd.get('start') || '09:00'),
+          end: String(fd.get('end') || '10:00')
+        };
+        if (gsync.accessToken) {
+          item = await pushScheduleEventToGCal(item);
+        }
+        if (existing) {
+          state.schedules = state.schedules.map(s => s.id === existing.id ? item : s);
+        } else {
+          state.schedules.push(item);
+        }
+        ui.scheduleSelectedDate = item.date;
+        saveState();
+        closeModal();
+        renderMain();
+        showToast(existing ? '予定を更新しました' : '予定を追加しました');
+      });
+    }
+
+    function parseICS(text) {
+      const unfolded = text.replace(/\r?\n[ \t]/g, '');
+      const blocks = unfolded.split('BEGIN:VEVENT').slice(1);
+      const parsed = [];
+      for (const blk of blocks) {
+        const endIdx = blk.indexOf('END:VEVENT');
+        const body = endIdx >= 0 ? blk.slice(0, endIdx) : blk;
+        const summaryM = body.match(/SUMMARY[^:]*:(.+)/);
+        const startM = body.match(/DTSTART[^:]*:(\d{8})(?:T(\d{2})(\d{2}))?/);
+        const endM = body.match(/DTEND[^:]*:(\d{8})(?:T(\d{2})(\d{2}))?/);
+        if (!summaryM || !startM) continue;
+        const rawDate = startM[1];
+        const dateStr = `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}`;
+        const start = startM[2] ? `${startM[2]}:${startM[3]}` : '09:00';
+        const end = (endM && endM[2]) ? `${endM[2]}:${endM[3]}` : '10:00';
+        parsed.push({
+          id: 'ics_' + Math.random().toString(36).slice(2, 9),
+          title: summaryM[1].trim().replace(/\\,/g, ',').replace(/\\n/g, ' '),
+          date: dateStr,
+          start,
+          end
+        });
+      }
+      return parsed;
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(getPersistablePayload(), null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `muse_backup_${TODAY}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('バックアップを書き出しました');
+    }
+
+    function openGoogleSyncModal() {
+      const connected = Boolean(gsync.accessToken);
+      openModal(`
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-lg tracking-wider text-inkMain">Google Drive・カレンダー同期</h3>
+          <button id="closeModalBtn" class="text-inkLight text-xl leading-none bg-transparent border-0 cursor-pointer">×</button>
+        </div>
+        <div class="space-y-3 text-sm text-inkMain">
+          <div class="p-3 rounded-xl bg-roseMist border border-roseMain/50 flex items-center justify-between">
+            <div>
+              <div class="text-xs text-inkLight">ステータス</div>
+              <div class="text-sm mt-0.5">${connected ? '接続中' : '未接続'}${gsync.lastSyncedAt ? ` · 最終同期 ${gsync.lastSyncedAt}` : ''}</div>
+            </div>
+            <span class="w-2.5 h-2.5 rounded-full" style="background:${connected ? '#7BA37F' : '#B5AAAA'}"></span>
+          </div>
+
+          <div>
+            <label class="block text-xs text-inkLight mb-1">Google OAuth Client ID</label>
+            <input type="text" id="googleClientIdInput" class="field-input text-xs" value="${escapeHTML(gsync.clientId)}" placeholder="xxxx.apps.googleusercontent.com" />
+            <p class="text-[11px] text-inkLight mt-1 leading-relaxed">
+              GitHub Pages で開いた状態でログインすると、Budget・ToDo・Music・Schedule が Google Drive に自動保存され、Googleカレンダーとも双方向同期されます。
+            </p>
+          </div>
+
+          <div class="space-y-2 pt-1">
+            ${connected ? `
+              <button id="syncNowBtn" class="primary-btn w-full py-2.5 text-sm cursor-pointer">今すぐ同期する</button>
+              <button id="logoutGoogleBtn" class="pill-btn w-full py-2 text-sm bg-white text-roseDeep cursor-pointer">ログアウト</button>
+            ` : `
+              <button id="loginGoogleBtn" class="primary-btn w-full py-2.5 text-sm cursor-pointer">Google でログイン・同期</button>
+            `}
+          </div>
+
+          <div class="border-t border-inkMain/15 pt-3 space-y-2">
+            <div class="text-xs text-inkLight">手動バックアップ・読み込み</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="exportJsonBtn" class="pill-btn py-2 text-xs bg-white text-inkMain cursor-pointer hover:bg-roseMist">JSON 書き出し</button>
+              <label class="pill-btn py-2 text-xs text-center bg-white text-inkMain cursor-pointer hover:bg-roseMist">
+                JSON 復元
+                <input type="file" id="importJsonInput" accept=".json,application/json" class="hidden" />
+              </label>
+            </div>
+            <label class="pill-btn block w-full py-2 text-center text-xs bg-white text-inkMain cursor-pointer hover:bg-roseMist">
+              Googleカレンダー (.ics) を1回分読み込む
+              <input type="file" id="icsFileInput" accept=".ics,text/calendar" class="hidden" />
+            </label>
+          </div>
+        </div>
+      `);
+
+      document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+
+      const loginBtn = document.getElementById('loginGoogleBtn');
+      if (loginBtn) {
+        loginBtn.addEventListener('click', () => {
+          const val = document.getElementById('googleClientIdInput').value;
+          startGoogleLogin(val);
+        });
+      }
+
+      const syncNowBtn = document.getElementById('syncNowBtn');
+      if (syncNowBtn) {
+        syncNowBtn.addEventListener('click', async () => {
+          closeModal();
+          await runFullGoogleSync(false);
+        });
+      }
+
+      const logoutBtn = document.getElementById('logoutGoogleBtn');
+      if (logoutBtn) logoutBtn.addEventListener('click', logoutGoogle);
+
+      document.getElementById('exportJsonBtn').addEventListener('click', exportBackupJSON);
+
+      document.getElementById('importJsonInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            state = {
+              ...state,
+              countdown: parsed.countdown || state.countdown,
+              todos: Array.isArray(parsed.todos) ? parsed.todos : state.todos,
+              budgets: Array.isArray(parsed.budgets) ? parsed.budgets : state.budgets,
+              schedules: Array.isArray(parsed.schedules) ? parsed.schedules : state.schedules,
+              songs: parsed.songs || state.songs
+            };
+            saveState();
+            closeModal();
+            renderMain();
+            showToast('バックアップから復元しました');
+          } catch (err) {
+            showToast('JSONファイルの形式が正しくありません');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('icsFileInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const imported = parseICS(String(reader.result || ''));
+          if (imported.length === 0) {
+            showToast('取り込める予定が見つかりませんでした');
+            return;
+          }
+          state.schedules = [...state.schedules, ...imported];
+          saveState();
+          closeModal();
+          renderMain();
+          showToast(`${imported.length} 件の予定を読み込みました`);
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    // =========================================================
+    // 5. MUSIC VIEW (Today + Past Songs Archive)
+    // =========================================================
+    function getTodayOrFallbackSong() {
+      if (state.songs[TODAY]) {
+        return { date: TODAY, song: state.songs[TODAY], isFallback: false };
+      }
+      if (state.songs[YESTERDAY]) {
+        return { date: YESTERDAY, song: state.songs[YESTERDAY], isFallback: true };
+      }
+      const prevDates = Object.keys(state.songs).filter(d => d <= TODAY).sort();
+      if (prevDates.length > 0) {
+        const lastDate = prevDates[prevDates.length - 1];
+        return { date: lastDate, song: state.songs[lastDate], isFallback: true };
+      }
+      return { date: TODAY, song: null, isFallback: false };
+    }
+
+    function renderYouTubeBox(song, slotKey) {
+      if (!song || !song.videoId) {
+        return `<div class="card aspect-video flex flex-col items-center justify-center text-inkLight text-sm bg-roseMist/60">
+          <div class="w-11 h-11 rounded-full border border-inkMain/30 flex items-center justify-center mb-2">▶</div>
+          <span>今日の曲はまだ登録されていません</span>
+        </div>`;
+      }
+
+      const ytWatchUrl = song.url || `https://www.youtube.com/watch?v=${encodeURIComponent(song.videoId)}`;
+      const thumbUrl = `https://img.youtube.com/vi/${encodeURIComponent(song.videoId)}/hqdefault.jpg`;
+      const isPlaying = ui.playingVideoKey === `${slotKey}:${song.videoId}`;
+
+      if (isPlaying) {
+        return `
+          <div class="card overflow-hidden relative bg-inkMain/10">
+            <div class="aspect-video w-full">
+              <iframe
+                class="w-full h-full border-0"
+                src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(song.videoId)}?autoplay=1&rel=0"
+                title="${escapeHTML(song.title)}"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+              ></iframe>
+            </div>
+            <div class="flex items-center justify-between px-3 py-1.5 bg-white/95 border-t border-inkMain/10 text-[11px]">
+              <button data-stop-video="1" class="text-inkLight hover:text-inkMain bg-transparent border-0 cursor-pointer p-0">サムネイルに戻す</button>
+              <a href="${escapeHTML(ytWatchUrl)}" target="_blank" rel="noopener" class="text-roseDeep hover:underline no-underline">YouTubeで開く ↗</a>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="card overflow-hidden relative aspect-video bg-inkMain/15 group">
+          <img src="${thumbUrl}" alt="${escapeHTML(song.title)}" class="w-full h-full object-cover transition duration-300 group-hover:scale-[1.02]" />
+          <div class="absolute inset-0 bg-black/25 flex items-center justify-center">
+            <button data-play-video="${escapeHTML(slotKey)}:${escapeHTML(song.videoId)}" class="w-14 h-14 rounded-full bg-white/90 hover:bg-white text-inkMain flex items-center justify-center shadow-md cursor-pointer border border-inkMain/20 transition hover:scale-105" aria-label="再生">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#565656"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
+            </button>
+          </div>
+          <a href="${escapeHTML(ytWatchUrl)}" target="_blank" rel="noopener" class="absolute bottom-2 right-2 px-2.5 py-1 rounded-full bg-black/55 hover:bg-black/75 text-white text-[10px] no-underline backdrop-blur-sm">
+            YouTubeで開く ↗
+          </a>
+        </div>
+      `;
+    }
+
+    function renderLyricsBox(song) {
+      const thumbUrl = song && song.videoId
+        ? `https://img.youtube.com/vi/${encodeURIComponent(song.videoId)}/hqdefault.jpg`
+        : '';
+      const rawLyrics = (song && song.lyrics && song.lyrics.trim())
+        ? song.lyrics.trim()
+        : '歌詞はまだ入力されていません\n下のボタンから好きなフレーズを入力できます';
+      const lines = rawLyrics.split('\n');
+
+      return `
+        <div class="lyrics-stage">
+          ${thumbUrl ? `<div class="lyrics-bg" style="background-image:url('${thumbUrl}')"></div>` : ''}
+          <div class="lyrics-scrim"></div>
+          <div class="relative z-10 px-4 pt-3 pb-1 flex items-center justify-between">
+            <span class="text-xs tracking-widest text-white/75">Lyrics</span>
+          </div>
+          <div class="lyrics-scroll thin-scroll" id="lyricsScrollBox">
+            ${lines.map((line, i) => {
+              if (!line.trim()) return `<div class="h-3"></div>`;
+              const isAct = i === ui.activeLyricIndex;
+              return `<div data-lyric-idx="${i}" class="lyric-line ${isAct ? 'active' : ''}">${escapeHTML(line)}</div>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMusicToday() {
+      const { date, song, isFallback } = getTodayOrFallbackSong();
+      return `
+        <div class="space-y-3.5">
+          <header class="text-center pt-1">
+            <h1 class="text-[1.6rem] tracking-[0.22em] text-inkMain font-normal">MUSIC</h1>
+          </header>
+
+          ${renderYouTubeBox(song, 'today')}
+
+          <div class="text-center px-2">
+            <div class="text-[1.12rem] tracking-wide text-inkMain">
+              ${song ? escapeHTML(song.title) : '（曲名未設定）'}
+            </div>
+            ${isFallback && song ? `<div class="text-[11px] text-roseDeep mt-0.5">今日は未入力のため ${formatMDWeek(date)} の曲を表示中</div>` : ''}
+          </div>
+
+          ${renderLyricsBox(song)}
+
+          <div class="space-y-2.5 pt-1">
+            <button id="openPastSongsBtn" class="pill-btn w-full py-2.5 text-[0.98rem] tracking-widest bg-white text-inkMain hover:bg-roseMist cursor-pointer">
+              過去の曲s
+            </button>
+            <button id="addTodaySongBtn" class="primary-btn w-full py-2.5 text-[0.98rem] tracking-widest cursor-pointer">
+              今日の曲を追加
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMusicArchive() {
+      const year = ui.musicArchiveYear;
+      const month = ui.musicArchiveMonth;
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      let cells = '';
+      for (let i = 0; i < firstDay; i++) cells += `<div></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ymd = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const song = state.songs[ymd];
+        const isSel = ui.musicArchiveSelectedDate === ymd;
+
+        if (song && song.videoId) {
+          const thumb = `https://img.youtube.com/vi/${encodeURIComponent(song.videoId)}/mqdefault.jpg`;
+          cells += `
+            <button data-archive-day="${ymd}" class="aspect-square w-full rounded-lg overflow-hidden relative border cursor-pointer transition hover:scale-105 ${isSel ? 'ring-2 ring-inkMain border-inkMain' : 'border-inkMain/25'}" title="${ymd} · ${escapeHTML(song.title)}">
+              <img src="${thumb}" alt="${escapeHTML(song.title)}" class="w-full h-full object-cover" />
+              <span class="absolute bottom-0.5 right-1 text-[9px] text-white drop-shadow">${d}</span>
+            </button>
+          `;
+        } else {
+          cells += `
+            <button data-archive-day="${ymd}" class="aspect-square w-full rounded-lg border border-dashed border-inkMain/18 bg-transparent flex items-center justify-center text-[10px] text-inkLight/65 cursor-pointer hover:border-roseDeep ${isSel ? 'ring-1 ring-inkMain' : ''}" title="${ymd}">
+              ${d}
+            </button>
+          `;
+        }
+      }
+
+      const selDate = ui.musicArchiveSelectedDate || TODAY;
+      const selSong = state.songs[selDate] || null;
+
+      return `
+        <div class="space-y-3.5">
+          <header class="relative text-center pt-1">
+            <button id="backMusicBtn" class="absolute left-0 top-2 text-sm text-inkMain hover:text-roseDeep bg-transparent border-0 cursor-pointer">
+              &lt; back
+            </button>
+            <h1 class="text-[1.6rem] tracking-[0.22em] text-inkMain font-normal">MUSIC</h1>
+          </header>
+
+          <section class="card p-3" id="musicCalCard">
+            <div class="flex items-center justify-between mb-2.5 px-1">
+              <button id="musicPrevMonth" class="w-7 h-7 rounded-full border border-inkMain/20 flex items-center justify-center text-inkMain hover:bg-roseSoft cursor-pointer bg-white">‹</button>
+              <span class="text-[1rem] tracking-widest text-inkMain">${year}年 ${month + 1}月</span>
+              <button id="musicNextMonth" class="w-7 h-7 rounded-full border border-inkMain/20 flex items-center justify-center text-inkMain hover:bg-roseSoft cursor-pointer bg-white">›</button>
+            </div>
+            <div class="grid grid-cols-7 gap-1.5 text-center mb-1.5 text-[10px] text-inkLight">
+              <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
+            </div>
+            <div class="grid grid-cols-7 gap-1.5">
+              ${cells}
+            </div>
+          </section>
+
+          <div class="flex items-center justify-between px-1">
+            <div class="min-w-0">
+              <div class="text-xs text-inkLight">${formatMDWeek(selDate)}</div>
+              <div class="text-[1rem] text-inkMain truncate">${selSong ? escapeHTML(selSong.title) : 'この日の記録はありません'}</div>
+            </div>
+            <button id="editArchiveSongBtn" class="pill-btn px-3 py-1 text-xs bg-white text-inkMain hover:bg-roseSoft cursor-pointer shrink-0">
+              ${selSong ? '編集' : '+ この日を追加'}
+            </button>
+          </div>
+
+          ${selSong ? `
+            ${renderYouTubeBox(selSong, 'archive')}
+            ${renderLyricsBox(selSong)}
+          ` : `
+            <div class="card p-8 text-center text-sm text-inkLight">
+              サムネイルのある日付をタップすると、その日の動画と歌詞を見返せます
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function shiftMusicMonth(delta) {
+      const d = new Date(ui.musicArchiveYear, ui.musicArchiveMonth + delta, 1);
+      ui.musicArchiveYear = d.getFullYear();
+      ui.musicArchiveMonth = d.getMonth();
+      renderMain();
+    }
+
+    function bindMusicEvents() {
+      document.querySelectorAll('[data-play-video]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          ui.playingVideoKey = btn.dataset.playVideo;
+          renderMain();
+        });
+      });
+
+      document.querySelectorAll('[data-stop-video]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          ui.playingVideoKey = null;
+          renderMain();
+        });
+      });
+
+      document.querySelectorAll('[data-lyric-idx]').forEach(el => {
+        el.addEventListener('click', () => {
+          ui.activeLyricIndex = Number(el.dataset.lyricIdx);
+          document.querySelectorAll('[data-lyric-idx]').forEach(node => {
+            node.classList.toggle('active', Number(node.dataset.lyricIdx) === ui.activeLyricIndex);
+          });
+        });
+      });
+
+      if (ui.musicSubView === 'today') {
+        document.getElementById('openPastSongsBtn').addEventListener('click', () => {
+          ui.musicSubView = 'archive';
+          ui.activeLyricIndex = 0;
+          ui.playingVideoKey = null;
+          renderMain();
+          document.getElementById('mainView').scrollTop = 0;
+        });
+        document.getElementById('addTodaySongBtn').addEventListener('click', () => openSongModal(TODAY));
+      } else {
+        document.getElementById('backMusicBtn').addEventListener('click', () => {
+          ui.musicSubView = 'today';
+          ui.activeLyricIndex = 0;
+          ui.playingVideoKey = null;
+          renderMain();
+          document.getElementById('mainView').scrollTop = 0;
+        });
+        document.getElementById('musicPrevMonth').addEventListener('click', () => shiftMusicMonth(-1));
+        document.getElementById('musicNextMonth').addEventListener('click', () => shiftMusicMonth(1));
+        attachHorizontalSwipe(document.getElementById('musicCalCard'), () => shiftMusicMonth(1), () => shiftMusicMonth(-1));
+
+        document.querySelectorAll('[data-archive-day]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            ui.musicArchiveSelectedDate = btn.dataset.archiveDay;
+            ui.activeLyricIndex = 0;
+            ui.playingVideoKey = null;
+            renderMain();
+          });
+        });
+
+        document.getElementById('editArchiveSongBtn').addEventListener('click', () => {
+          openSongModal(ui.musicArchiveSelectedDate || TODAY);
+        });
+      }
+    }
+
+    function openSongModal(targetDate = TODAY) {
+      const existing = state.songs[targetDate] || null;
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg tracking-wider text-inkMain">${targetDate === TODAY ? '今日の曲を追加' : `${formatMDWeek(targetDate)} の曲`}</h3>
+          <button id="closeModalBtn" class="text-inkLight text-xl leading-none bg-transparent border-0 cursor-pointer">×</button>
+        </div>
+        <form id="songForm" class="space-y-3">
+          <div>
+            <label class="block text-xs text-inkLight mb-1">曲名</label>
+            <input type="text" name="title" class="field-input" value="${existing ? escapeHTML(existing.title) : ''}" placeholder="例：ただ君に晴れ — ヨルシカ" required />
+          </div>
+          <div>
+            <label class="block text-xs text-inkLight mb-1">YouTube リンク</label>
+            <input type="url" name="url" class="field-input" value="${existing ? escapeHTML(existing.url) : ''}" placeholder="https://www.youtube.com/watch?v=..." required />
+          </div>
+          <div>
+            <label class="block text-xs text-inkLight mb-1">歌詞（自由入力・改行可）</label>
+            <textarea name="lyrics" rows="5" class="field-input resize-y" placeholder="好きな歌詞を入力...">${existing ? escapeHTML(existing.lyrics) : ''}</textarea>
+          </div>
+          <div class="pt-2 flex gap-2">
+            ${existing ? `<button type="button" id="delSongBtn" class="pill-btn px-3.5 py-2 text-sm text-roseDeep bg-white cursor-pointer">削除</button>` : ''}
+            <button type="button" id="cancelSongBtn" class="pill-btn flex-1 py-2 text-sm text-inkMain bg-white cursor-pointer">キャンセル</button>
+            <button type="submit" class="primary-btn flex-1 py-2 text-sm cursor-pointer">保存</button>
+          </div>
+        </form>
+      `);
+
+      document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+      document.getElementById('cancelSongBtn').addEventListener('click', closeModal);
+      const delBtn = document.getElementById('delSongBtn');
+      if (delBtn) {
+        delBtn.addEventListener('click', () => {
+          delete state.songs[targetDate];
+          saveState();
+          closeModal();
+          renderMain();
+          showToast('曲を削除しました');
+        });
+      }
+
+      document.getElementById('songForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const url = String(fd.get('url') || '').trim();
+        const videoId = extractYouTubeId(url);
+        if (!videoId) {
+          showToast('有効なYouTubeリンクを入力してください');
+          return;
+        }
+        state.songs[targetDate] = {
+          title: String(fd.get('title') || '').trim(),
+          url,
+          videoId,
+          lyrics: String(fd.get('lyrics') || '')
+        };
+        ui.activeLyricIndex = 0;
+        ui.playingVideoKey = null;
+        if (ui.musicSubView === 'archive') {
+          ui.musicArchiveSelectedDate = targetDate;
+        }
+        saveState();
+        closeModal();
+        renderMain();
+        showToast('曲を保存しました');
+      });
+    }
+
+    // =========================================================
+    // Touch Horizontal Swipe Helper
+    // =========================================================
+    function attachHorizontalSwipe(el, onSwipeLeft, onSwipeRight) {
+      if (!el) return;
+      let startX = 0;
+      let startY = 0;
+      el.addEventListener('touchstart', (e) => {
+        if (!e.touches || !e.touches[0]) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+      }, { passive: true });
+      el.addEventListener('touchend', (e) => {
+        if (!e.changedTouches || !e.changedTouches[0]) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          if (dx < 0) onSwipeLeft();
+          else onSwipeRight();
+        }
+      }, { passive: true });
+    }
+
+    // =========================================================
+    // Master Render Loop
+    // =========================================================
+    function renderMain() {
+      const main = document.getElementById('mainView');
+      if (ui.tab === 'home') {
+        main.innerHTML = renderHome();
+        bindHomeEvents();
+      } else if (ui.tab === 'budget') {
+        main.innerHTML = renderBudget();
+        bindBudgetEvents();
+      } else if (ui.tab === 'todo') {
+        main.innerHTML = renderTodo();
+        bindTodoEvents();
+      } else if (ui.tab === 'schedule') {
+        main.innerHTML = renderSchedule();
+        bindScheduleEvents();
+      } else if (ui.tab === 'music') {
+        main.innerHTML = ui.musicSubView === 'today' ? renderMusicToday() : renderMusicArchive();
+        bindMusicEvents();
+      }
+    }
+
+    function renderAll() {
+      renderBottomNav();
+      renderMain();
+    }
+
+    // Init
+    renderAll();
+    fetchWeather(false);
+  </script>
+</body>
+</html>
