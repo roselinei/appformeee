@@ -485,6 +485,7 @@
     const TOMORROW = addDays(TODAY, 1);
     const STORAGE_KEY = 'muse_daily_app_v2_ja';
     const CLIENT_ID_STORAGE_KEY = 'muse_google_client_id';
+    const TOKEN_STORAGE_KEY = 'muse_google_token_v1';
 
     const BUDGET_CATEGORIES = ['食事', '服', '交通', '遊び', '学業', 'その他'];
     const CATEGORY_COLORS = {
@@ -596,14 +597,55 @@
 
     let state = loadState();
 
+    function loadSavedTokenInfo() {
+      try {
+        const raw = localStorage.getItem(TOKEN_STORAGE_KEY);
+        if (!raw) return { accessToken: null, expiresAt: 0, hasAuthorized: false, lastSyncedAt: null };
+        const parsed = JSON.parse(raw);
+        const valid = parsed.accessToken && parsed.expiresAt && Date.now() < (parsed.expiresAt - 60000);
+        return {
+          accessToken: valid ? parsed.accessToken : null,
+          expiresAt: valid ? parsed.expiresAt : 0,
+          hasAuthorized: Boolean(parsed.hasAuthorized),
+          lastSyncedAt: parsed.lastSyncedAt || null
+        };
+      } catch (e) {
+        return { accessToken: null, expiresAt: 0, hasAuthorized: false, lastSyncedAt: null };
+      }
+    }
+
+    function persistTokenInfo() {
+      try {
+        localStorage.setItem(TOKEN_STORAGE_KEY, JSON.stringify({
+          accessToken: gsync.accessToken,
+          expiresAt: gsync.expiresAt,
+          hasAuthorized: gsync.hasAuthorized,
+          lastSyncedAt: gsync.lastSyncedAt
+        }));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function clearStoredToken(keepAuthorizedFlag = true) {
+      gsync.accessToken = null;
+      gsync.expiresAt = 0;
+      if (!keepAuthorizedFlag) gsync.hasAuthorized = false;
+      persistTokenInfo();
+    }
+
+    const savedTokenInfo = loadSavedTokenInfo();
+
     // Google Cloud Runtime State
     const gsync = {
       clientId: loadSavedClientId(),
-      accessToken: null,
+      accessToken: savedTokenInfo.accessToken,
+      expiresAt: savedTokenInfo.expiresAt,
+      hasAuthorized: savedTokenInfo.hasAuthorized,
       tokenClient: null,
       driveFileId: null,
       syncing: false,
-      lastSyncedAt: null,
+      lastSyncedAt: savedTokenInfo.lastSyncedAt,
       uploadTimer: null
     };
 
@@ -649,7 +691,7 @@
       };
       const res = await fetch(url, { ...options, headers });
       if (res.status === 401) {
-        gsync.accessToken = null;
+        clearStoredToken(true);
         renderMain();
         throw new Error('Token expired');
       }
@@ -733,6 +775,7 @@
           if (created && created.id) gsync.driveFileId = created.id;
         }
         gsync.lastSyncedAt = formatTimeNow();
+        persistTokenInfo();
         if (!silent) showToast('Google Drive に保存しました');
       } catch (e) {
         if (!silent) showToast('Google Drive の保存に失敗しました');
@@ -836,6 +879,7 @@
         await pullGoogleCalendarEvents();
         await uploadToGoogleDrive(true);
         gsync.lastSyncedAt = formatTimeNow();
+        persistTokenInfo();
         if (!silent) showToast('Google Drive・カレンダーと同期しました');
       } catch (e) {
         if (!silent) showToast('同期中にエラーが発生しました');
@@ -865,7 +909,11 @@
           scope: GOOGLE_SCOPES,
           callback: async (tokenResp) => {
             if (tokenResp && tokenResp.access_token) {
+              const expiresInSec = Number(tokenResp.expires_in || 3500);
               gsync.accessToken = tokenResp.access_token;
+              gsync.expiresAt = Date.now() + expiresInSec * 1000;
+              gsync.hasAuthorized = true;
+              persistTokenInfo();
               closeModal();
               await runFullGoogleSync(false);
             } else {
@@ -873,7 +921,7 @@
             }
           }
         });
-        gsync.tokenClient.requestAccessToken({ prompt: 'consent' });
+        gsync.tokenClient.requestAccessToken({ prompt: gsync.hasAuthorized ? '' : 'consent' });
       } catch (e) {
         showToast('この環境ではGoogleログインを起動できません');
       }
@@ -887,9 +935,9 @@
           // Ignore
         }
       }
-      gsync.accessToken = null;
       gsync.driveFileId = null;
       gsync.lastSyncedAt = null;
+      clearStoredToken(false);
       closeModal();
       renderMain();
       showToast('Google 連携を解除しました');
@@ -2581,9 +2629,22 @@
       renderMain();
     }
 
+    // Check token validity when returning from background (iOS Web App)
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        if (gsync.accessToken && gsync.expiresAt && Date.now() >= (gsync.expiresAt - 60000)) {
+          clearStoredToken(true);
+          renderMain();
+        }
+      }
+    });
+
     // Init
     renderAll();
     fetchWeather(false);
+    if (gsync.accessToken) {
+      runFullGoogleSync(true);
+    }
   </script>
 </body>
 </html>
